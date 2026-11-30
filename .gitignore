@@ -1,0 +1,10 @@
+# Build artifacts (see `make clean`)
+*.o
+/entrepot
+/tests_entrepot
+/generateur/generateur
+journal.txt
+
+# Local tooling / editor
+.remember/
+.vscode/
