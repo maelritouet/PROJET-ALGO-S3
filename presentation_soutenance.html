@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soutenance Entrepôt</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--dark:#0E1430;--light:#F6F7FB;--alt:#E9EDFB;--co:#1240E0;--or:#FF7A1A;--ink:#141A33;--soft:#4A5370;--line:#C9D1EE;--onco:#FFD2B0;--pale:#DCE3FF}
+section{padding:128px;background:var(--light);color:var(--ink);font-family:'Inter',Arial,sans-serif;font-size:32px;line-height:1.35;display:flex;flex-direction:column;box-sizing:border-box}
+section.alt{background:var(--alt)}
+section.dark{background:var(--dark);color:var(--light)}
+section.bleu{background:var(--co);color:var(--light)}
+h1{font-family:'Space Grotesk',Arial,sans-serif;font-size:120px;font-weight:700;line-height:1.05;letter-spacing:-0.01em;margin:0}
+h2{font-family:'Space Grotesk',Arial,sans-serif;font-size:64px;font-weight:600;line-height:1.1;letter-spacing:-0.01em;margin:0}
+h3{font-family:'Space Grotesk',Arial,sans-serif;font-size:44px;font-weight:600;line-height:1.1;margin:0}
+p{margin:0;font-size:32px;line-height:1.35}
+.eyebrow{font-size:32px;font-weight:600;color:var(--co);margin-bottom:12px}
+.dark .eyebrow{color:var(--or)}
+.bleu .eyebrow{color:var(--onco)}
+.rise{animation:rise 500ms ease-out both;animation-delay:calc(var(--i) * 110ms)}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0px)}}
+.cover-grid{display:grid;grid-template-columns:760px 840px;gap:64px;align-items:center;margin-top:24px}
+.lead{margin-top:32px;color:var(--line)}
+.team{margin-top:auto;font-size:32px;font-weight:600}
+.layers{display:flex;flex-direction:column;gap:16px;margin-top:40px}
+.layer{display:grid;grid-template-columns:240px 1fr 220px;gap:24px;align-items:center}
+.layer-name{font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:12px}
+.chip{font-family:'JetBrains Mono','Courier New',monospace;font-size:32px;line-height:1.2;background:#FFFFFF;border:2px solid var(--line);border-radius:12px;padding:10px 18px}
+.owner{color:var(--soft);text-align:right}
+.principes{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:auto}
+.principe{background:var(--dark);color:var(--light);border-radius:16px;padding:20px 28px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px}
+.card{background:#FFFFFF;border:2px solid var(--line);border-radius:16px;padding:24px 28px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box}
+.card .detail{font-size:24px;color:var(--soft)}
+.card .big{font-family:'Space Grotesk',Arial,sans-serif;font-size:120px;font-weight:700;line-height:1;color:var(--co)}
+.cols{display:flex;gap:48px;margin-top:48px}
+.flow{width:640px;display:flex;flex-direction:column;gap:20px;flex-shrink:0}
+.step{display:flex;gap:20px;align-items:center}
+.n{width:64px;height:64px;border-radius:32px;background:var(--co);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.n p{color:var(--light);font-family:'Space Grotesk',Arial,sans-serif;font-weight:700}
+.step .file{font-family:'JetBrains Mono','Courier New',monospace}
+.step .why{font-size:24px;color:var(--soft)}
+.term{flex:1;background:var(--dark);border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:16px}
+.term .label{font-size:24px;font-weight:600;color:var(--or)}
+.term .msg{font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;line-height:1.5;color:var(--pale)}
+.bar{margin-top:auto;background:var(--co);color:var(--light);border-radius:16px;padding:18px 28px;font-weight:600}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:48px}
+.etape{background:#FFFFFF;border:2px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box}
+.etape .num{font-family:'Space Grotesk',Arial,sans-serif;font-size:44px;font-weight:700;line-height:1;color:var(--co)}
+.etape .d{font-size:24px;color:var(--soft)}
+.etape.phase{background:var(--co);border-color:var(--co);color:var(--light)}
+.etape.phase .num{color:var(--onco)}
+.etape.phase .d{color:var(--pale)}
+.etape.fin{background:var(--or);border-color:var(--or);color:var(--ink);justify-content:center}
+.etape.fin .d{color:var(--ink)}
+.map-card{width:880px;background:#FFFFFF;border:2px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box;flex-shrink:0}
+.caption{font-size:24px;color:var(--soft)}
+.right{flex:1;display:flex;flex-direction:column;gap:24px}
+.tag{font-size:24px;font-weight:600;color:var(--co)}
+.stat{font-family:'Space Grotesk',Arial,sans-serif;font-size:44px;font-weight:600;color:var(--co);line-height:1.1}
+.cmd{width:960px;flex-shrink:0}
+.cmd table{font-size:32px;color:var(--ink);font-family:'Inter',Arial,sans-serif}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin-top:56px}
+.stat-b{border-top:4px solid var(--onco);padding-top:24px;display:flex;flex-direction:column;gap:12px}
+.stat-b .big{font-family:'Space Grotesk',Arial,sans-serif;font-size:120px;font-weight:700;line-height:1;color:var(--light)}
+.stat-b .lab{color:var(--pale)}
+.fin-line{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:48px}
+.fin-line .txt{max-width:1100px;color:var(--pale)}
+
+html,body{margin:0;height:100%;background:#05070F;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center}
+#stage>section{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden}
+#stage>section:not(.on){display:none}
+#stage aside{display:none}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:rgba(5,7,15,.94);color:#F6F7FB;font:18px/1.5 Inter,Arial,sans-serif;padding:16px 24px;white-space:pre-wrap;box-sizing:border-box}
+#hud{position:fixed;right:12px;bottom:8px;color:#8A93B0;font:13px Inter,Arial,sans-serif}
+#notes[hidden],#hud[hidden]{display:none}
+</style>
+</head>
+<body>
+<div id="stage">
+<section id="cover" class="dark" lang="fr" data-transition="fade">
+<p class="eyebrow">Projet C · ISEN · fin de semestre 2026</p>
+<div class="cover-grid">
+<div>
+<h1>Simulateur d’entrepôt logistique</h1>
+<p class="lead">Une flotte de robots prépare des commandes dans un entrepôt à sens unique, tick par tick.</p>
+</div>
+<div class="rise" style="--i:2">
+<svg aria-label="Plan de l’entrepôt d’exemple du sujet : couloirs à sens unique, allées descendantes, étagères, stations P et C, et le trajet du robot R02 jusqu’au vase puis jusqu’à la station P2" width="840" height="378" viewBox="0 0 20 9" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern id="g" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M1 0V1H0" fill="none" stroke="#0E1430" stroke-width="0.07"/></pattern>
+<pattern id="r" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M0.42 0.32L0.6 0.5L0.42 0.68" fill="none" stroke="#8FA0E8" stroke-width="0.07"/></pattern>
+<pattern id="l" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M0.58 0.32L0.4 0.5L0.58 0.68" fill="none" stroke="#8FA0E8" stroke-width="0.07"/></pattern>
+<pattern id="u" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M0.32 0.58L0.5 0.4L0.68 0.58" fill="none" stroke="#8FA0E8" stroke-width="0.07"/></pattern>
+<pattern id="d" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M0.32 0.42L0.5 0.6L0.68 0.42" fill="none" stroke="#8FA0E8" stroke-width="0.07"/></pattern>
+</defs>
+<rect width="20" height="9" fill="#1A2247"/>
+<rect x="1" y="1" width="18" height="1" fill="#33418A"/>
+<rect x="1" y="7" width="18" height="1" fill="#33418A"/>
+<rect x="1" y="1" width="1" height="7" fill="#33418A"/>
+<rect x="3" y="2" width="1" height="5" fill="#27336E"/>
+<rect x="6" y="2" width="1" height="5" fill="#27336E"/>
+<rect x="9" y="2" width="1" height="5" fill="#27336E"/>
+<rect x="12" y="2" width="1" height="5" fill="#27336E"/>
+<rect x="15" y="2" width="1" height="5" fill="#27336E"/>
+<rect x="18" y="2" width="1" height="5" fill="#27336E"/>
+<rect x="2" y="2" width="1" height="5" fill="#5B74F5"/>
+<rect x="4" y="2" width="2" height="5" fill="#5B74F5"/>
+<rect x="7" y="2" width="2" height="5" fill="#5B74F5"/>
+<rect x="10" y="2" width="2" height="5" fill="#5B74F5"/>
+<rect x="13" y="2" width="2" height="5" fill="#5B74F5"/>
+<rect x="16" y="2" width="2" height="5" fill="#5B74F5"/>
+<rect x="0" y="3" width="1" height="1" fill="#4FD1A5"/>
+<rect x="0" y="5" width="1" height="1" fill="#4FD1A5"/>
+<rect x="5" y="8" width="1" height="1" fill="#FF7A1A"/>
+<rect x="10" y="8" width="1" height="1" fill="#FF7A1A"/>
+<rect width="20" height="9" fill="url(#g)"/>
+<rect x="1" y="1" width="17" height="1" fill="url(#r)"/>
+<rect x="2" y="7" width="17" height="1" fill="url(#l)"/>
+<rect x="1" y="2" width="1" height="6" fill="url(#u)"/>
+<rect x="18" y="1" width="1" height="6" fill="url(#d)"/>
+<rect x="3" y="2" width="1" height="5" fill="url(#d)"/>
+<rect x="6" y="2" width="1" height="5" fill="url(#d)"/>
+<rect x="9" y="2" width="1" height="5" fill="url(#d)"/>
+<rect x="12" y="2" width="1" height="5" fill="url(#d)"/>
+<rect x="15" y="2" width="1" height="5" fill="url(#d)"/>
+<rect x="13.08" y="4.08" width="0.84" height="0.84" fill="none" stroke="#FFB27A" stroke-width="0.08"/>
+<polyline points="8.5,1.5 12.5,1.5 12.5,7.5 10.5,7.5 10.5,8.5" fill="none" stroke="#FFB27A" stroke-width="0.14" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="12.5" cy="4.5" r="0.28" fill="#1A2247" stroke="#FFB27A" stroke-width="0.1"/>
+<circle cx="8.5" cy="1.5" r="0.3" fill="#F6F7FB"/>
+<circle cx="1.5" cy="4.5" r="0.3" fill="#F6F7FB"/>
+<circle cx="14.5" cy="7.5" r="0.3" fill="#F6F7FB"/>
+</svg>
+</div>
+</div>
+<p class="team" data-fit="shrink">Mael · Esteban · Aurélie · Shahan · Thibault</p>
+<aside>Présente : Mael (15 s).
+Bonjour, nous sommes Mael, Este, Aurélie, Shahan et Thibault. Notre projet simule un entrepôt automatisé : une flotte de robots prépare des commandes dans une grille où chaque case impose un sens de circulation. Le programme lit quatre fichiers, fait avancer la simulation tick par tick sans aucune collision, gère la batterie des robots, et termine par une ligne SCORE.
+Sur le plan, c’est l’entrepôt d’exemple du sujet, avec le trajet de R02 jusqu’au vase puis jusqu’à la station P2.</aside>
+</section>
+<section id="archi" lang="fr" data-transition="fade">
+<p class="eyebrow">Mael · architecture</p>
+<h2>16 modules, aucune variable globale</h2>
+<div class="layers">
+<div class="layer rise" style="--i:0"><p class="layer-name">Données</p><div class="chips"><p class="chip">liste</p><p class="chip">liste_triee</p><p class="chip">liste_double</p><p class="chip">pile</p><p class="chip">file</p></div><p class="owner">Este</p></div>
+<div class="layer rise" style="--i:1"><p class="layer-name">Lecture</p><div class="chips"><p class="chip">carte</p><p class="chip">lecture</p></div><p class="owner">Shahan</p></div>
+<div class="layer rise" style="--i:2"><p class="layer-name">Moteur</p><div class="chips"><p class="chip">trajet</p><p class="chip">commandes</p><p class="chip">simulation</p></div><p class="owner">Mael</p></div>
+<div class="layer rise" style="--i:3"><p class="layer-name">Règles et contrôle</p><div class="chips"><p class="chip">station</p><p class="chip">batterie</p><p class="chip">verificateur</p><p class="chip">stats</p></div><p class="owner">Thibault</p></div>
+<div class="layer rise" style="--i:4"><p class="layer-name">Interface</p><div class="chips"><p class="chip">affichage</p><p class="chip">interaction</p><p class="chip">historique</p></div><p class="owner">Aurélie</p></div>
+</div>
+<div class="principes">
+<p class="principe">Tout passe par un pointeur <b>Entrepot *</b></p>
+<p class="principe">Tous les paramètres dans <b>config.h</b></p>
+<p class="principe">Le vérificateur ne connaît que <b>types.h</b></p>
+</div>
+<aside>Présente : Mael (40 s).
+Le code est découpé en seize modules, chacun avec son point h. On les a rangés en couches : en bas, les structures de données d’Este ; puis la lecture des fichiers, par Shahan ; le moteur de la simulation, ma partie ; les règles et le contrôle, par Thibault ; et l’interface, par Aurélie.
+Trois principes. Toutes les données vivent dans une seule structure Entrepot, passée par pointeur : aucune variable globale. Tous les paramètres sont des define dans config.h : le jour J, on change le dossier du scénario et on recompile. Et le vérificateur ne dépend que de types.h : il refait ses propres calculs, donc il ne peut pas hériter d’un bug de la simulation.
+Je passe la parole à Este.</aside>
+</section>
+<section id="donnees" class="alt" lang="fr" data-transition="fade">
+<p class="eyebrow" data-fit="shrink">Esteban · structures de données et tests</p>
+<h2>Nos propres structures, génériques</h2>
+<div class="grid3">
+<div class="card rise" style="--i:0"><h3>Liste simple</h3><p>Robots, produits, lignes, trajet d’un robot.</p><p class="detail">Le robot retire la case en tête à chaque pas.</p></div>
+<div class="card rise" style="--i:1"><h3>Liste triée</h3><p>Commandes à venir, express, arrêts.</p><p class="detail">À clé égale, l’ordre d’arrivée est gardé.</p></div>
+<div class="card rise" style="--i:2"><h3>Liste double</h3><p>Historique des 300 derniers ticks.</p><p class="detail">On recule et on avance en pause.</p></div>
+<div class="card rise" style="--i:3"><h3>Pile</h3><p>Le bac du robot.</p><p class="detail">Le fragile est pris en dernier : rien au-dessus.</p></div>
+<div class="card rise" style="--i:4"><h3>File</h3><p>Files des stations, commandes standard.</p><p class="detail">Trois robots au plus par station.</p></div>
+<div class="card rise" style="--i:5"><h3>Tableau 2D</h3><p>La carte, allouée à la taille lue.</p><p class="detail">carte[y][x] : la ligne d’abord.</p></div>
+</div>
+<aside>Présente : Este (35 s).
+Le sujet impose d’écrire nous-mêmes nos structures, et interdit les tableaux de taille fixe pour les robots, les produits et les commandes. Toutes nos structures stockent des void étoile : le même code sert pour des robots, des produits ou des cases de trajet.
+Le détail important : la liste triée insère un nouvel élément après ceux qui ont la même clé. L’ordre d’arrivée est donc conservé, et deux exécutions donnent exactement le même résultat. La liste double garde un pointeur de queue, donc l’ajout d’un tick à l’historique est immédiat.
+Tout est vérifié par make test : ajout, insertion triée, suppression, recherche et libération.
+Shahan, la lecture des fichiers.</aside>
+</section>
+<section id="lecture" lang="fr" data-transition="fade">
+<p class="eyebrow">Shahan · carte, lecture, générateur</p>
+<h2>Lire, vérifier, refuser sans planter</h2>
+<div class="cols">
+<div class="flow">
+<div class="step rise" style="--i:0"><div class="n"><p>1</p></div><div><p class="file">carte.txt</p><p class="why">Bordure, couloirs, allées, étagères, stations.</p></div></div>
+<div class="step rise" style="--i:1"><div class="n"><p>2</p></div><div><p class="file">produits.csv</p><p class="why">Chaque produit posé sur une étagère.</p></div></div>
+<div class="step rise" style="--i:2"><div class="n"><p>3</p></div><div><p class="file">robots.csv</p><p class="why">Chaque robot sur une case de circulation libre.</p></div></div>
+<div class="step rise" style="--i:3"><div class="n"><p>4</p></div><div><p class="file">commandes.csv</p><p class="why">Références connues, quantités positives.</p></div></div>
+</div>
+<div class="term rise" style="--i:4">
+<p class="label">Scénarios d’erreur du sujet : fichier, ligne, cause</p>
+<p class="msg">carte.txt:3: fleche incoherente en (4,1) : '&gt;' attendu, '&lt;' trouve</p>
+<p class="msg">commandes.csv:3: reference inconnue 'P0099'</p>
+<p class="msg">robots.csv:3: ligne mal formee : 5 champs attendus, 4 trouves</p>
+<p class="msg">carte.txt:11: dimensions fausses : 10 rangees annoncees, seulement 9 presentes</p>
+</div>
+</div>
+<p class="bar">6 scénarios invalides sur 6 refusés · code de sortie 1 · aucune fuite mémoire</p>
+<aside>Présente : Shahan (35 s).
+On lit les quatre fichiers dans cet ordre, parce que chacun a besoin des précédents : il faut la carte pour placer les produits, et les produits pour vérifier les commandes.
+La carte est contrôlée en trois passes : la bordure et les couloirs, puis chaque colonne, qui doit être une allée complète ou faite d’étagères et de murs, puis chaque étagère, qui doit toucher exactement une allée.
+À la première erreur, on écrit le fichier, la ligne et la cause, on libère toute la mémoire et on sort avec le code 1. Les six scénarios d’erreur fournis sont tous refusés, chacun à la bonne ligne. Le générateur de scénarios fait aussi partie de mes modules : c’est lui qui produit notre scénario de référence.
+Mael, le moteur.</aside>
+</section>
+<section id="tick" class="alt" lang="fr" data-transition="fade">
+<p class="eyebrow">Mael · simulation, commandes</p>
+<h2>Un tick en sept étapes</h2>
+<div class="grid4">
+<div class="etape rise" style="--i:0"><p class="num">1</p><h3>Arrivées</h3><p class="d">Stock vérifié et réservé, sinon refus.</p></div>
+<div class="etape rise" style="--i:1"><p class="num">2</p><h3>Affectation</h3><p class="d">Express d’abord, au robot qui finira le plus tôt.</p></div>
+<div class="etape phase rise" style="--i:2"><p class="num">3</p><h3>Agir ou annoncer</h3><p class="d">Prendre, déposer, charger, ou dire où aller.</p></div>
+<div class="etape phase rise" style="--i:3"><p class="num">4</p><h3>Conflits</h3><p class="d">Case libre au début du tick, un seul gagnant.</p></div>
+<div class="etape phase rise" style="--i:4"><p class="num">5</p><h3>Déplacements</h3><p class="d">Tous en même temps, batterie et distance à jour.</p></div>
+<div class="etape rise" style="--i:5"><p class="num">6</p><h3>Vérificateur</h3><p class="d">Module indépendant : positions avant et après.</p></div>
+<div class="etape rise" style="--i:6"><p class="num">7</p><h3>Historique</h3><p class="d">Photo du tick ; 20 ticks sans action : blocage.</p></div>
+<div class="etape fin rise" style="--i:7"><p class="d">Étapes 3 à 5</p><h3>Intentions, puis application : aucune collision.</h3></div>
+</div>
+<aside>Présente : Mael (40 s).
+Voici un tick. Un : les commandes arrivent ; on réserve le stock, ou on refuse la commande. Deux : on les affecte aux robots libres, les express d’abord, au robot qui la terminera le plus tôt.
+Puis le cœur, en bleu. Chaque robot agit sur place, ou annonce la case où il veut aller, sans bouger. On résout ensuite les conflits sur les positions du début du tick : la case doit être libre, et si deux robots la veulent, celui qui vient d’un couloir passe avant celui qui sort d’une allée, qui passe avant celui qui sort d’une station. Seulement après, tout le monde bouge en même temps.
+C’est pour ça qu’aucune collision n’est possible : le vérificateur compte zéro erreur sur tous nos scénarios.</aside>
+</section>
+<section id="trajets" lang="fr" data-transition="fade">
+<p class="eyebrow">Mael · trajet</p>
+<h2>Trajets : un seul BFS, deux règles</h2>
+<div class="cols">
+<div class="map-card rise" style="--i:0">
+<svg aria-label="Trajet du robot R02 sur l’entrepôt d’exemple : il avance sur le couloir du haut jusqu’à l’allée x = 12, descend jusqu’au vase, rejoint le couloir du bas puis entre dans la station P2" width="836" height="376" viewBox="0 0 20 9" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern id="g2" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M1 0V1H0" fill="none" stroke="#B7C0E3" stroke-width="0.05"/></pattern>
+<pattern id="r2" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M0.42 0.32L0.6 0.5L0.42 0.68" fill="none" stroke="#9AA6CF" stroke-width="0.07"/></pattern>
+<pattern id="l2" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M0.58 0.32L0.4 0.5L0.58 0.68" fill="none" stroke="#9AA6CF" stroke-width="0.07"/></pattern>
+<pattern id="u2" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M0.32 0.58L0.5 0.4L0.68 0.58" fill="none" stroke="#9AA6CF" stroke-width="0.07"/></pattern>
+<pattern id="d2" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M0.32 0.42L0.5 0.6L0.68 0.42" fill="none" stroke="#9AA6CF" stroke-width="0.07"/></pattern>
+</defs>
+<rect width="20" height="9" fill="#D5DBF0"/>
+<rect x="1" y="1" width="18" height="1" fill="#FFFFFF"/>
+<rect x="1" y="7" width="18" height="1" fill="#FFFFFF"/>
+<rect x="1" y="1" width="1" height="7" fill="#FFFFFF"/>
+<rect x="3" y="2" width="1" height="5" fill="#EEF1FB"/>
+<rect x="6" y="2" width="1" height="5" fill="#EEF1FB"/>
+<rect x="9" y="2" width="1" height="5" fill="#EEF1FB"/>
+<rect x="12" y="2" width="1" height="5" fill="#EEF1FB"/>
+<rect x="15" y="2" width="1" height="5" fill="#EEF1FB"/>
+<rect x="18" y="2" width="1" height="5" fill="#EEF1FB"/>
+<rect x="2" y="2" width="1" height="5" fill="#8C9CDB"/>
+<rect x="4" y="2" width="2" height="5" fill="#8C9CDB"/>
+<rect x="7" y="2" width="2" height="5" fill="#8C9CDB"/>
+<rect x="10" y="2" width="2" height="5" fill="#8C9CDB"/>
+<rect x="13" y="2" width="2" height="5" fill="#8C9CDB"/>
+<rect x="16" y="2" width="2" height="5" fill="#8C9CDB"/>
+<rect x="0" y="3" width="1" height="1" fill="#2BB38A"/>
+<rect x="0" y="5" width="1" height="1" fill="#2BB38A"/>
+<rect x="5" y="8" width="1" height="1" fill="#FF7A1A"/>
+<rect x="10" y="8" width="1" height="1" fill="#FF7A1A"/>
+<rect width="20" height="9" fill="url(#g2)"/>
+<rect x="1" y="1" width="17" height="1" fill="url(#r2)"/>
+<rect x="2" y="7" width="17" height="1" fill="url(#l2)"/>
+<rect x="1" y="2" width="1" height="6" fill="url(#u2)"/>
+<rect x="18" y="1" width="1" height="6" fill="url(#d2)"/>
+<rect x="3" y="2" width="1" height="5" fill="url(#d2)"/>
+<rect x="6" y="2" width="1" height="5" fill="url(#d2)"/>
+<rect x="9" y="2" width="1" height="5" fill="url(#d2)"/>
+<rect x="12" y="2" width="1" height="5" fill="url(#d2)"/>
+<rect x="15" y="2" width="1" height="5" fill="url(#d2)"/>
+<rect x="13.08" y="4.08" width="0.84" height="0.84" fill="none" stroke="#1240E0" stroke-width="0.08"/>
+<polyline points="8.5,1.5 12.5,1.5 12.5,7.5 10.5,7.5 10.5,8.5" fill="none" stroke="#1240E0" stroke-width="0.16" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="12.5" cy="4.5" r="0.28" fill="#FFFFFF" stroke="#1240E0" stroke-width="0.1"/>
+<circle cx="8.5" cy="1.5" r="0.32" fill="#141A33"/>
+</svg>
+<p class="caption">Exemple du sujet : R02 prend le vase puis va en P2. 13 déplacements, vérifié par make test.</p>
+</div>
+<div class="right">
+<div class="card rise" style="--i:1"><p class="tag">Niveau 1 · règle de base</p><p>On ne descend que dans l’allée de la destination. Étagère à gauche : le BFS trouve le tour complet.</p></div>
+<div class="card rise" style="--i:2"><p class="tag">Niveau 2 · raccourcis</p><p>Toutes les allées sont permises : le BFS donne le plus court chemin.</p><p class="stat">04_grand : 3507 → 3618</p><p class="detail">Fini en 36 357 ticks au lieu d’atteindre la limite de 50 000.</p></div>
+</div>
+</div>
+<aside>Présente : Mael (30 s).
+Pour les trajets, chaque case de circulation est un sommet d’un graphe orienté, et on fait un parcours en largeur, un BFS. Comme chaque déplacement coûte un tick, le BFS donne directement le plus court chemin.
+Avec la règle de base, on n’autorise que l’allée de la destination : si l’étagère est à gauche du robot, le BFS trouve tout seul le tour complet. Pour les raccourcis, on autorise toutes les allées. C’est le même code, une seule fonction change.
+Sur le grand scénario, le score passe de 3507 à 3618, et la simulation finit avant la limite de 50 000 ticks.
+Thibault, les stations et la batterie.</aside>
+</section>
+<section id="batterie" class="alt" lang="fr" data-transition="fade">
+<p class="eyebrow">Thibault · stations, batterie, vérificateur</p>
+<h2>Files, batterie et contrôle</h2>
+<div class="grid3">
+<div class="card rise" style="--i:0"><p class="big">3</p><h3>Files d’attente</h3><p>Trois robots au plus par station.</p><p>Place prise une case avant la station.</p><p class="detail">Pas son tour en arrivant : il refait un tour.</p></div>
+<div class="card rise" style="--i:1"><p class="big">0</p><h3>Panne</h3><p>Batterie en dixièmes de %, sans arrondi.</p><p>Avant de partir : tournée, retour et deux marges.</p><p class="detail">En route, une seule marge : pas d’aller-retour sans fin.</p></div>
+<div class="card rise" style="--i:2"><p class="big">0</p><h3>Erreur</h3><p>Vérificateur séparé, il ne connaît que types.h.</p><p>Positions avant et après chaque tick.</p><p class="detail">Collision, sens interdit, saut de case, case occupée.</p></div>
+</div>
+<aside>Présente : Thibault (40 s).
+Chaque station a une file de trois robots au plus. Un robot prend sa place une case avant la station ; si ce n’est pas son tour quand il arrive devant, il refait un tour, comme le demande le sujet.
+La batterie est un entier en dixièmes de pour cent, pour éviter les erreurs d’arrondi. Avant de partir, un robot vérifie qu’il peut faire sa tournée, revenir à une station de charge, plus deux marges de sécurité. En route, une seule marge suffit : comme ça, il n’oscille jamais entre partir et recharger. Résultat : zéro panne.
+Enfin, le vérificateur est un module séparé qui ne connaît que types.h. Il compare les positions avant et après chaque tick : zéro erreur.
+Aurélie, l’affichage.</aside>
+</section>
+<section id="affichage" lang="fr" data-transition="fade">
+<p class="eyebrow">Aurélie · affichage, interaction, historique</p>
+<h2>Piloter la simulation au clavier</h2>
+<div class="cols">
+<div class="cmd rise" style="--i:0">
+<table>
+<tr><th style="width:26%">Commande</th><th>Effet</th></tr>
+<tr><td><b>Entrée</b></td><td>avance d’un tick</td></tr>
+<tr><td><b>c</b></td><td>enchaîne 50 ticks</td></tr>
+<tr><td><b>v 20</b></td><td>vitesse du mode continu (ms)</td></tr>
+<tr><td><b>r R01</b></td><td>détail d’un robot : bac, arrêts</td></tr>
+<tr><td><b>o C0001</b></td><td>détail d’une commande</td></tr>
+<tr><td><b>b / a</b></td><td>recule / avance dans l’historique</td></tr>
+<tr><td><b>e</b></td><td>carte des bouchons (niveau 3)</td></tr>
+<tr><td><b>q</b></td><td>quitte, rapport et ligne SCORE</td></tr>
+</table>
+</div>
+<div class="right">
+<div class="card rise" style="--i:1"><h3>Un seul dessin</h3><p>L’écran est tracé depuis une photo de l’historique : le présent et le passé avec le même code.</p></div>
+<div class="card rise" style="--i:2"><h3>300 ticks</h3><p>Gardés dans une liste doublement chaînée, parcourue en avant et en arrière.</p></div>
+</div>
+</div>
+<aside>Présente : Aurélie (35 s).
+L’affichage se fait dans le terminal, avec des séquences ANSI pour les couleurs et l’effacement de l’écran. La bibliothèque standard ne sait pas lire une touche sans Entrée : le programme démarre donc en pause. Entrée avance d’un tick, c en enchaîne cinquante, et on peut afficher le détail d’un robot ou d’une commande.
+Toute la carte est dessinée à partir d’une photo de l’historique : c’est ce qui permet de revoir le passé avec exactement le même code. L’historique garde les 300 derniers ticks dans une liste doublement chaînée, et b et a permettent de reculer et d’avancer.
+La touche e affiche la carte des bouchons, une de nos idées du niveau 3.
+Thibault, les résultats.</aside>
+</section>
+<section id="resultats" class="bleu" lang="fr" data-transition="fade">
+<p class="eyebrow">Thibault · résultats en mode sans affichage</p>
+<h2>Zéro erreur, zéro panne</h2>
+<div class="stats">
+<div class="stat-b rise" style="--i:0"><p class="big">0</p><p class="lab">erreur du vérificateur, sur les 5 scénarios</p></div>
+<div class="stat-b rise" style="--i:1"><p class="big">0</p><p class="lab">robot tombé en panne</p></div>
+<div class="stat-b rise" style="--i:2"><p class="big">0,8 s</p><p class="lab">pour 04_grand, limite fixée à 30 s</p></div>
+<div class="stat-b rise" style="--i:3"><p class="big">968</p><p class="lab">commandes terminées sur 1000 dans 04_grand</p></div>
+</div>
+<div class="fin-line">
+<p class="txt">Niveaux 1 et 2 complets. Niveau 3 : affectation au robot qui finit le plus tôt, carte des bouchons.</p>
+<h3>Place à la démo →</h3>
+</div>
+<aside>Présente : Thibault (25 s).
+En mode sans affichage, sur nos cinq scénarios : zéro erreur du vérificateur et zéro robot en panne. Le grand scénario, 60 cases sur 30, avec 20 robots et 1000 commandes, tourne en 0,8 seconde, pour une limite de 30 secondes ; 968 commandes y sont terminées, les 32 autres sont refusées faute de stock.
+Les niveaux 1 et 2 sont complets, et on a mesuré deux idées du niveau 3 : confier une commande au robot qui la finira le plus tôt, et la carte des bouchons.
+Place à la démo.</aside>
+</section>
+</div>
+<div id="notes" hidden></div>
+<div id="hud">← → diapo · n notes · f plein écran</div>
+<script>
+{
+const stage = document.getElementById('stage');
+const slides = [...stage.querySelectorAll(':scope > section')];
+const notes = document.getElementById('notes');
+const hud = document.getElementById('hud');
+let i = Math.min(Math.max((parseInt(location.hash.slice(1), 10) || 1) - 1, 0), slides.length - 1);
+function fit() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+}
+function show(n) {
+  i = Math.min(Math.max(n, 0), slides.length - 1);
+  slides.forEach((el, k) => el.classList.toggle('on', k === i));
+  const a = slides[i].querySelector('aside');
+  notes.textContent = `${i + 1} / ${slides.length}\n` + (a ? a.textContent.trim() : '');
+  history.replaceState(null, '', '#' + (i + 1));
+}
+addEventListener('resize', fit);
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { show(i + 1); e.preventDefault(); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { show(i - 1); e.preventDefault(); }
+  else if (e.key === 'Home') show(0);
+  else if (e.key === 'End') show(slides.length - 1);
+  else if (e.key === 'n') notes.hidden = !notes.hidden;
+  else if (e.key === 'f') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+});
+stage.addEventListener('click', () => show(i + 1));
+setTimeout(() => { hud.hidden = true; }, 6000);
+fit();
+show(i);
+}
+</script>
+</body>
+</html>
