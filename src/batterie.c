@@ -5,19 +5,6 @@
 #include "trajet.h"
 #include "config.h"
 
-/* Règles de sécurité de la batterie (en dixièmes de %) :
- * - "tour de refus" : nombre de cases que fait un robot refusé devant une
- * station de charge (pas son tour) pour revenir devant elle. On prend
- * le plus long sur toutes les stations C. La marge de sécurité vaut un
- * tour de refus.
- * - avant une tournée : batterie >= (tournée + retour vers une C) + 2 marges ;
- * - à chaque pas : batterie après le pas >= (distance vers une C) + 1 marge,
- * sinon le robot part se recharger tout de suite (urgence).
- * La marge d'urgence est plus petite que celle d'avant tournée : une
- * tournée acceptée ne déclenche donc pas d'urgence en chemin (sinon le
- * robot pourrait faire recharge / départ / recharge... sans avancer). */
-
-/* Longueur utilisée quand un trajet est impossible (batterie jamais suffisante). */
 #define LONGUEUR_IMPOSSIBLE 100000
 
 static void batterie_allouer_table(Entrepot *e)
@@ -31,12 +18,9 @@ static void batterie_allouer_table(Entrepot *e)
     }
 }
 
-/* Renvoie la longueur du trajet de p jusqu'à la station de charge la plus
- * proche, ou -1 si aucune n'est accessible. */
 static int distance_charge_depuis(const Entrepot *e, Position p)
 {
     int meilleure = -1, d;
-
     for (Noeud *n = e->stations.tete; n != NULL; n = n->suivant) {
         Station *s = n->donnee;
         if (s->type == STATION_CHARGE) {
@@ -49,13 +33,9 @@ static int distance_charge_depuis(const Entrepot *e, Position p)
     return meilleure;
 }
 
-/* Calcule la longueur du plus long "tour de refus" parmi les stations C :
- * le robot quitte la case d'accès dans le sens de la flèche puis revient
- * dans la station. */
 static int batterie_tour_de_refus(const Entrepot *e)
 {
     int plus_long = 0, d;
-
     for (Noeud *n = e->stations.tete; n != NULL; n = n->suivant) {
         Station *s = n->donnee;
         if (s->type == STATION_CHARGE) {
@@ -68,14 +48,9 @@ static int batterie_tour_de_refus(const Entrepot *e)
     return plus_long;
 }
 
-/* Prépare les données de batterie qui ne dépendent que de la carte
- * (calculées une seule fois, ce qui évite de refaire des BFS à chaque
- * tick) : la distance de chaque case à la station C la plus proche, et la
- * longueur du tour de refus. */
 void batterie_preparer(Entrepot *e)
 {
     Position p;
-
     batterie_allouer_table(e);
     for (int y = 0; y < e->hauteur; y++) {
         for (int x = 0; x < e->largeur; x++) {
@@ -104,23 +79,17 @@ void batterie_liberer(Entrepot *e)
 int batterie_consommation(TYPE_ROBOT type)
 {
     int consommations[] = {CONSO_LEGER, CONSO_STANDARD, CONSO_LOURD};
-
-    return consommations[type];   /* même ordre que l'énuméré TYPE_ROBOT */
+    return consommations[type];
 }
 
-/* Marge de sécurité d'un robot : de quoi faire un tour de refus. */
 int batterie_marge(const Entrepot *e, TYPE_ROBOT type)
 {
     return e->tour_de_refus * batterie_consommation(type);
 }
 
-/* Ajoute à *total la longueur du trajet de *depuis à "vers", puis avance
- * *depuis jusqu'à "vers". Si le trajet est impossible, *total devient très
- * grand. */
 static void ajouter_etape(const Entrepot *e, Position *depuis, Position vers, int *total)
 {
     int d = trajet_longueur(e, *depuis, vers);
-
     if (d < 0) {
         *total += LONGUEUR_IMPOSSIBLE;
     } else {
@@ -129,16 +98,11 @@ static void ajouter_etape(const Entrepot *e, Position *depuis, Position vers, in
     *depuis = vers;
 }
 
-/* Batterie nécessaire (dixièmes de %) pour la prochaine tournée du robot :
- * de sa position jusqu'à chaque arrêt dans l'ordre, puis jusqu'à la
- * station P de sa commande, puis jusqu'à la station C la plus proche,
- * plus deux marges. Le robot doit avoir une commande. */
 int batterie_besoin_tournee(const Entrepot *e, const Robot *r)
 {
     Position courante = r->position;
     Position station = r->commande->station->position;
     int total = 0;
-
     for (NoeudTrie *n = r->arrets.tete; n != NULL; n = n->suivant) {
         Arret *a = n->donnee;
         ajouter_etape(e, &courante, a->produit->prelevement, &total);
@@ -152,17 +116,10 @@ int batterie_besoin_tournee(const Entrepot *e, const Robot *r)
     return total * batterie_consommation(r->type) + 2 * batterie_marge(e, r->type);
 }
 
-/* Renvoie 1 si le robot ne doit PAS aller sur la case "suivante" : après
- * ce pas, sa batterie ne suffirait plus pour atteindre la station C la
- * plus proche avec une marge. Il doit alors partir se recharger.
- * On regarde la case suivante et pas la case actuelle : sans raccourcis,
- * dépasser la dernière station C de la colonne de retour fait passer la
- * distance de recharge de quelques cases à un tour complet en un seul pas. */
 int batterie_en_danger(const Entrepot *e, const Robot *r, Position suivante)
 {
     int d = e->distance_charge[suivante.y][suivante.x];
     int besoin;
-
     if (d < 0) {
         return 0;
     }
@@ -170,7 +127,6 @@ int batterie_en_danger(const Entrepot *e, const Robot *r, Position suivante)
     return r->batterie < besoin;
 }
 
-/* Retire la consommation d'une case à la batterie du robot (minimum 0). */
 void batterie_consommer(Robot *r)
 {
     r->batterie -= batterie_consommation(r->type);

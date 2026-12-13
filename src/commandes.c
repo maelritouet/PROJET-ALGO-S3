@@ -8,19 +8,12 @@
 #include "batterie.h"
 #include "config.h"
 
-/* ---------- Compatibilité robot ---------- */
-
 double commandes_charge_max(TYPE_ROBOT type)
 {
     double charges[] = {CHARGE_MAX_LEGER, CHARGE_MAX_STANDARD, CHARGE_MAX_LOURD};
-
-    return charges[type];   /* même ordre que l'énuméré TYPE_ROBOT */
+    return charges[type];
 }
 
-/* Un robot est compatible avec une commande s'il peut transporter au
- * moins une unité de chacun de ses produits : poids unitaire <= charge
- * max, et produit volumineux => robot lourd.
- * Renvoie 1 si compatible, 0 sinon. */
 int commandes_robot_compatible(const Commande *c, const Robot *r)
 {
     for (Noeud *n = c->lignes.tete; n != NULL; n = n->suivant) {
@@ -35,14 +28,9 @@ int commandes_robot_compatible(const Commande *c, const Robot *r)
     return 1;
 }
 
-/* ---------- Arrivée des commandes et stock ---------- */
-
-/* Renvoie la quantité totale de produit p demandée par la commande
- * (le même produit peut apparaître sur plusieurs lignes). */
 static int quantite_totale(const Commande *c, const Produit *p)
 {
     int total = 0;
-
     for (Noeud *n = c->lignes.tete; n != NULL; n = n->suivant) {
         LigneCommande *l = n->donnee;
         if (l->produit == p) {
@@ -52,8 +40,6 @@ static int quantite_totale(const Commande *c, const Produit *p)
     return total;
 }
 
-/* Renvoie 1 si le stock disponible (stock - réservé) suffit pour toutes
- * les lignes de la commande, 0 sinon. */
 static int stock_suffisant(const Commande *c)
 {
     for (Noeud *n = c->lignes.tete; n != NULL; n = n->suivant) {
@@ -66,8 +52,6 @@ static int stock_suffisant(const Commande *c)
     return 1;
 }
 
-/* Réserve le stock de toutes les lignes : une autre commande ne pourra
- * plus compter sur ces unités. */
 static void reserver_stock(Commande *c)
 {
     for (Noeud *n = c->lignes.tete; n != NULL; n = n->suivant) {
@@ -76,7 +60,6 @@ static void reserver_stock(Commande *c)
     }
 }
 
-/* Renvoie 1 si au moins un robot de la flotte peut transporter la commande. */
 static int flotte_compatible(const Entrepot *e, const Commande *c)
 {
     for (Noeud *n = e->robots.tete; n != NULL; n = n->suivant) {
@@ -90,19 +73,14 @@ static int flotte_compatible(const Entrepot *e, const Commande *c)
 static void refuser(Entrepot *e, Commande *c, const char *raison)
 {
     char texte[160];
-
     c->etat = COMMANDE_REFUSEE;
     snprintf(texte, sizeof(texte), "tick %d : commande %s refusee (%s)", e->tick, c->id, raison);
     stats_evenement(e, texte);
 }
 
-/* Traite les commandes dont le tick d'arrivée est atteint : elles sont
- * refusées (stock insuffisant ou aucun robot capable) ou mises en attente
- * (express dans la liste triée par échéance, standard dans la file). */
 void commandes_gerer_arrivees(Entrepot *e)
 {
     Commande *c;
-
     while (!liste_triee_est_vide(&e->commandes_a_venir)
            && liste_triee_premiere_cle(&e->commandes_a_venir) <= e->tick) {
         c = liste_triee_retirer_tete(&e->commandes_a_venir);
@@ -122,8 +100,6 @@ void commandes_gerer_arrivees(Entrepot *e)
     }
 }
 
-/* ---------- Affectation ---------- */
-
 static int robot_est_libre(const Robot *r)
 {
     return r->commande == NULL && r->etat != EN_PANNE;
@@ -139,13 +115,9 @@ static int il_reste_un_robot_libre(const Entrepot *e)
     return 0;
 }
 
-/* Longueur du trajet du robot jusqu'au premier arrêt de la commande,
- * c'est-à-dire jusqu'à la case de prélèvement la plus proche parmi ses
- * lignes. Renvoie -1 si aucune n'est accessible. */
 static int distance_premier_arret(const Entrepot *e, const Robot *r, const Commande *c)
 {
     int meilleure = -1, d;
-
     for (Noeud *n = c->lignes.tete; n != NULL; n = n->suivant) {
         LigneCommande *l = n->donnee;
         d = trajet_longueur(e, r->position, l->produit->prelevement);
@@ -156,21 +128,12 @@ static int distance_premier_arret(const Entrepot *e, const Robot *r, const Comma
     return meilleure;
 }
 
-/* Estime en combien de ticks le robot r terminerait la commande c
- * (niveau 3, AFFECTATION_RAPIDE). Estimation volontairement simple :
- * - aller au premier arrêt, puis une boucle « arrêt -> station P »
- * par tournée nécessaire (poids total / charge max, au moins 1) ;
- * - un robot lourd met 2 ticks par case ;
- * - 2 ticks par unité (1 pour la prendre, 1 pour la déposer) ;
- * - s'il n'a pas une batterie pleine, le temps de recharge qui manque.
- * d_premier : longueur du trajet jusqu'au premier arrêt (déjà calculée). */
 static int temps_estime(const Entrepot *e, const Robot *r, const Commande *c, int d_premier)
 {
     Station *station = station_choisir_preparation(e);
     double poids = 0.0;
     int unites = 0, tournees, boucle, ticks_par_case, temps;
     LigneCommande *premiere = c->lignes.tete->donnee;
-
     for (Noeud *n = c->lignes.tete; n != NULL; n = n->suivant) {
         LigneCommande *l = n->donnee;
         poids += l->quantite * l->produit->poids;
@@ -184,16 +147,10 @@ static int temps_estime(const Entrepot *e, const Robot *r, const Commande *c, in
     return temps;
 }
 
-/* Choisit le robot libre et compatible qui convient le mieux :
- * - AFFECTATION_RAPIDE = 1 : celui qui terminerait la commande le plus tôt ;
- * - AFFECTATION_RAPIDE = 0 : celui dont le trajet jusqu'au premier arrêt
- * est le plus court.
- * À égalité, le premier du fichier. Renvoie NULL si aucun robot ne convient. */
 static Robot *choisir_robot(const Entrepot *e, const Commande *c)
 {
     Robot *meilleur = NULL;
     int cout_meilleur = 0, d, cout;
-
     for (Noeud *n = e->robots.tete; n != NULL; n = n->suivant) {
         Robot *r = n->donnee;
         if (!robot_est_libre(r) || !commandes_robot_compatible(c, r)) {
@@ -212,13 +169,9 @@ static Robot *choisir_robot(const Entrepot *e, const Commande *c)
     return meilleur;
 }
 
-/* Lance une commande : choix de la station P, lien commande <-> robot.
- * Le robot décidera de sa tournée au début de son prochain tour d'action
- * (champ doit_decider). */
 static void lancer(Entrepot *e, Commande *c, Robot *r)
 {
     char texte[160];
-
     c->etat = COMMANDE_EN_PREPARATION;
     c->station = station_choisir_preparation(e);
     c->station->nb_commandes++;
@@ -230,20 +183,14 @@ static void lancer(Entrepot *e, Commande *c, Robot *r)
     stats_evenement(e, texte);
 }
 
-/* Affecte les commandes en attente aux robots libres.
- * Les express (triées par échéance) passent toujours avant les standard
- * (file). Une commande qu'aucun robot libre ne peut prendre (par exemple
- * un produit volumineux alors que les robots lourds sont occupés) reste
- * en attente sans bloquer les suivantes. */
 void commandes_affecter(Entrepot *e)
 {
     NoeudTrie *n = e->express_en_attente.tete, *suivant;
     Commande *c;
     Robot *r;
     int nb;
-
     while (n != NULL && il_reste_un_robot_libre(e)) {
-        suivant = n->suivant;            /* n peut être supprimé juste après */
+        suivant = n->suivant;
         c = n->donnee;
         r = choisir_robot(e, c);
         if (r != NULL) {
@@ -252,10 +199,6 @@ void commandes_affecter(Entrepot *e)
         }
         n = suivant;
     }
-
-    /* File standard : on défile chaque commande une fois ; celles qui ne
-       peuvent pas partir sont ré-enfilées. Après un tour complet, leur
-       ordre relatif est inchangé. */
     nb = file_taille(&e->standard_en_attente);
     for (int i = 0; i < nb; i++) {
         c = file_defiler(&e->standard_en_attente);
@@ -268,9 +211,6 @@ void commandes_affecter(Entrepot *e)
     }
 }
 
-/* ---------- Tournées ---------- */
-
-/* Renvoie 1 s'il reste des unités de la commande qui ne sont dans aucune tournée. */
 int commandes_reste_a_planifier(const Commande *c)
 {
     for (Noeud *n = c->lignes.tete; n != NULL; n = n->suivant) {
@@ -282,19 +222,10 @@ int commandes_reste_a_planifier(const Commande *c)
     return 0;
 }
 
-/* Rang de passage d'une case de prélèvement sur le circuit, à partir de
- * la position du robot (plus petit = visité plus tôt).
- * Un tour de circuit ne descend qu'une seule allée : on regroupe donc les
- * arrêts par allée, dans l'ordre où le robot atteindra le haut de chaque
- * allée (distance jusqu'à la case (x, 1)), puis de haut en bas (y).
- * Cas particulier : si le robot est déjà dans l'allée, au-dessus de la
- * case, il l'atteint directement sans faire de tour. */
 static int rang_de_passage(const Entrepot *e, const Robot *r, Position s)
 {
     Position haut_allee;
     int d;
-
-    /* Robot dans la même colonne, entre le couloir haut et la case. */
     if (r->position.x == s.x && r->position.y >= 1 && r->position.y <= s.y) {
         return s.y;
     }
@@ -304,8 +235,6 @@ static int rang_de_passage(const Entrepot *e, const Robot *r, Position s)
     return (d + 1) * e->hauteur + s.y;
 }
 
-/* Crée un arrêt (prendre nb unités de la ligne l) et l'insère dans la
- * liste triée des arrêts du robot. */
 static void ajouter_arret(Robot *r, LigneCommande *l, int nb, int rang)
 {
     Arret *a = allouer(sizeof(Arret));
@@ -316,28 +245,20 @@ static void ajouter_arret(Robot *r, LigneCommande *l, int nb, int rang)
     liste_triee_inserer(&r->arrets, rang, a);
 }
 
-/* Nombre d'unités d'un produit de poids "poids" que l'on peut ajouter
- * avec "place" kg disponibles, sans dépasser "reste" unités. */
 static int unites_possibles(double poids, double place, int reste)
 {
-    int nb = (int)((place + 1e-9) / poids);   /* 1e-9 : évite 2.9999 -> 2 */
-
+    int nb = (int)((place + 1e-9) / poids);
     if (nb > reste) {
         nb = reste;
     }
     return nb;
 }
 
-/* Ajoute à la tournée les lignes NON fragiles, tant que le poids le permet
- * (une ligne trop lourde est découpée : le reste ira dans une prochaine
- * tournée). Sans TOURNEES (niveau 1), on s'arrête après la première ligne.
- * Renvoie le poids total ajouté. */
 static double planifier_non_fragiles(Entrepot *e, Robot *r, double capacite)
 {
     double poids = 0.0;
     int nb;
     Noeud *n;
-
     for (n = r->commande->lignes.tete; n != NULL; n = n->suivant) {
         LigneCommande *l = n->donnee;
         if (l->produit->categorie == PRODUIT_FRAGILE) {
@@ -355,15 +276,10 @@ static double planifier_non_fragiles(Entrepot *e, Robot *r, double capacite)
     return poids;
 }
 
-/* Ajoute au plus UNE unité d'un produit fragile, à condition qu'elle soit
- * le dernier arrêt de la tournée (rang >= celui de tous les autres
- * arrêts) : ainsi rien ne sera posé dessus dans le bac. Sinon elle
- * attendra une prochaine tournée. */
 static void planifier_un_fragile(Entrepot *e, Robot *r, double place)
 {
     int rang;
     Noeud *n;
-
     if (!TOURNEES && !liste_triee_est_vide(&r->arrets)) {
         return;
     }
@@ -381,25 +297,17 @@ static void planifier_un_fragile(Entrepot *e, Robot *r, double place)
     }
 }
 
-/* Prépare la prochaine tournée du robot pour sa commande : remplit la
- * liste triée de ses arrêts (ordre de passage sur le circuit) en
- * respectant sa charge maximale et la règle du produit fragile.
- * Chaque tournée contient au moins une unité (le robot est compatible). */
 void commandes_planifier_tournee(Entrepot *e, Robot *r)
 {
     double capacite = commandes_charge_max(r->type) - r->charge;
     double poids = planifier_non_fragiles(e, r, capacite);
-
     planifier_un_fragile(e, r, capacite - poids);
 }
 
-/* Retire le dernier arrêt de la tournée du robot : ses unités redeviennent
- * "à planifier" pour une prochaine tournée. */
 void commandes_annuler_dernier_arret(Robot *r)
 {
     NoeudTrie *n = r->arrets.tete;
     Arret *a;
-
     if (n == NULL) {
         return;
     }
@@ -412,8 +320,6 @@ void commandes_annuler_dernier_arret(Robot *r)
     free(a);
 }
 
-/* ---------- Dépôt et fin ---------- */
-
 static int commande_complete(const Commande *c)
 {
     for (Noeud *n = c->lignes.tete; n != NULL; n = n->suivant) {
@@ -425,11 +331,9 @@ static int commande_complete(const Commande *c)
     return 1;
 }
 
-/* Termine une commande : à l'heure ou en retard selon l'échéance. */
 static void terminer(Entrepot *e, Commande *c)
 {
     char texte[160];
-
     c->tick_fin = e->tick;
     c->etat = (e->tick > c->echeance) ? COMMANDE_EN_RETARD : COMMANDE_TERMINEE;
     c->station->nb_commandes--;
@@ -439,12 +343,9 @@ static void terminer(Entrepot *e, Commande *c)
     stats_evenement(e, texte);
 }
 
-/* Enregistre le dépôt d'une unité du produit p par le robot à la station
- * de sa commande, et termine la commande si c'était la dernière unité. */
 void commandes_deposer(Entrepot *e, Robot *r, Produit *p)
 {
     Commande *c = r->commande;
-
     for (Noeud *n = c->lignes.tete; n != NULL; n = n->suivant) {
         LigneCommande *l = n->donnee;
         if (l->produit == p && l->quantite_deposee < l->quantite) {
@@ -456,8 +357,6 @@ void commandes_deposer(Entrepot *e, Robot *r, Produit *p)
         terminer(e, c);
     }
 }
-
-/* ---------- Recherche ---------- */
 
 Commande *commandes_chercher(const Entrepot *e, const char *id)
 {
@@ -473,6 +372,5 @@ Commande *commandes_chercher(const Entrepot *e, const char *id)
 const char *commandes_nom_etat(ETAT_COMMANDE etat)
 {
     const char *noms[] = {"A_VENIR", "EN_ATTENTE", "EN_PREPARATION", "TERMINEE", "EN_RETARD", "REFUSEE"};
-
-    return noms[etat];   /* même ordre que l'énuméré ETAT_COMMANDE */
+    return noms[etat];
 }

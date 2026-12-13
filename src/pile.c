@@ -18,12 +18,10 @@ void pile_empiler(Pile *p, void *donnee)
     p->taille++;
 }
 
-/* Retire l'élément du dessus et le renvoie (NULL si la pile est vide). */
 void *pile_depiler(Pile *p)
 {
     NoeudPile *ancien = p->sommet;
     void *donnee;
-
     if (ancien == NULL) {
         return NULL;
     }
@@ -34,7 +32,6 @@ void *pile_depiler(Pile *p)
     return donnee;
 }
 
-/* Renvoie l'élément du dessus sans le retirer (NULL si vide). */
 void *pile_sommet(const Pile *p)
 {
     if (p->sommet == NULL) {
@@ -53,11 +50,9 @@ int pile_est_vide(const Pile *p)
     return p->sommet == NULL;
 }
 
-/* Vide la pile. Si liberer_donnees vaut 1, fait aussi free() sur chaque élément. */
 void pile_vider(Pile *p, int liberer_donnees)
 {
     void *donnee;
-
     while (p->sommet != NULL) {
         donnee = pile_depiler(p);
         if (liberer_donnees) {

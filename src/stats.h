@@ -3,16 +3,14 @@
 
 #include "types.h"
 
-/* Statistiques de fin, score, rapport et journal des événements. */
-
 typedef struct {
-    int terminees;        /* à l'heure + en retard */
+    int terminees;
     int en_retard;
     int refusees;
-    int en_cours;         /* ni terminées ni refusées */
+    int en_cours;
     int pannes;
     long distance_totale;
-    double temps_moyen;   /* arrivée -> dernier dépôt, en ticks */
+    double temps_moyen;
     int score;
 } Bilan;
 

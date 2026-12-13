@@ -2,18 +2,14 @@
 #include <string.h>
 #include "stats.h"
 
-/* Points du score (annexe du sujet). */
 #define POINTS_A_L_HEURE 10
 #define POINTS_EN_RETARD 3
 #define PENALITE_ERREUR 50
 #define PENALITE_PANNE 20
 
-/* Compte les commandes selon leur état et calcule le temps moyen de
- * préparation (du tick d'arrivée au dernier dépôt). */
 static void stats_compter_commandes(const Entrepot *e, Bilan *b)
 {
     long somme_temps = 0;
-
     for (Noeud *n = e->commandes.tete; n != NULL; n = n->suivant) {
         Commande *c = n->donnee;
         if (c->etat == COMMANDE_TERMINEE || c->etat == COMMANDE_EN_RETARD) {
@@ -33,7 +29,6 @@ static void stats_compter_commandes(const Entrepot *e, Bilan *b)
     }
 }
 
-/* Remplit le bilan : commandes, pannes, distance, score. */
 void stats_calculer(const Entrepot *e, Bilan *b)
 {
     b->terminees = 0;
@@ -44,7 +39,6 @@ void stats_calculer(const Entrepot *e, Bilan *b)
     b->distance_totale = 0;
     b->temps_moyen = 0.0;
     stats_compter_commandes(e, b);
-
     for (Noeud *n = e->robots.tete; n != NULL; n = n->suivant) {
         Robot *r = n->donnee;
         b->distance_totale += r->distance_totale;
@@ -58,7 +52,6 @@ void stats_calculer(const Entrepot *e, Bilan *b)
              - PENALITE_PANNE * b->pannes;
 }
 
-/* Affiche la liste des robots qui ont une mission (utile en cas de blocage). */
 static void stats_afficher_robots_en_mission(const Entrepot *e)
 {
     for (Noeud *n = e->robots.tete; n != NULL; n = n->suivant) {
@@ -70,13 +63,9 @@ static void stats_afficher_robots_en_mission(const Entrepot *e)
     }
 }
 
-/* Cherche la case où les robots ont le plus attendu (carte des bouchons,
- * niveau 3). Si "ou" n'est pas NULL, il reçoit sa position.
- * Renvoie le nombre d'attentes sur cette case (0 s'il n'y a eu aucun bouchon). */
 int stats_case_plus_embouteillee(const Entrepot *e, Position *ou)
 {
     int x, y, max = 0;
-
     for (y = 0; y < e->hauteur; y++) {
         for (x = 0; x < e->largeur; x++) {
             if (e->attentes[y][x] > max) {
@@ -91,14 +80,11 @@ int stats_case_plus_embouteillee(const Entrepot *e, Position *ou)
     return max;
 }
 
-/* Affiche le rapport de fin. La dernière ligne est toujours la ligne SCORE
- * au format imposé par le sujet. */
 void stats_afficher_rapport(const Entrepot *e)
 {
     Bilan b;
     Position bouchon = {0, 0};
     int max;
-
     stats_calculer(e, &b);
     printf("\n===== Rapport de simulation =====\n");
     if (e->stats.bloque) {
@@ -123,8 +109,6 @@ void stats_afficher_rapport(const Entrepot *e)
            b.score, b.terminees, b.en_retard, b.refusees, e->stats.erreurs, b.pannes, e->tick);
 }
 
-/* Mémorise un événement : il devient le dernier message affiché sous la
- * carte et il est écrit dans le fichier journal (s'il est ouvert). */
 void stats_evenement(Entrepot *e, const char *texte)
 {
     strncpy(e->message, texte, sizeof(e->message) - 1);
@@ -137,13 +121,11 @@ void stats_evenement(Entrepot *e, const char *texte)
 const char *stats_nom_etat_robot(ETAT_ROBOT etat)
 {
     const char *noms[] = {"LIBRE", "EN_MISSION", "EN_ATTENTE", "EN_CHARGE", "EN_PANNE"};
-
-    return noms[etat];   /* même ordre que l'énuméré ETAT_ROBOT */
+    return noms[etat];
 }
 
 const char *stats_nom_type_robot(TYPE_ROBOT type)
 {
     const char *noms[] = {"LEGER", "STANDARD", "LOURD"};
-
-    return noms[type];   /* même ordre que l'énuméré TYPE_ROBOT */
+    return noms[type];
 }

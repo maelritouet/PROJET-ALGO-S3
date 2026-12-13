@@ -22,7 +22,6 @@ static NoeudDouble *liste_double_creer_noeud(void *donnee)
 void liste_double_ajouter_tete(ListeDouble *l, void *donnee)
 {
     NoeudDouble *n = liste_double_creer_noeud(donnee);
-
     n->suivant = l->tete;
     if (l->tete != NULL) {
         l->tete->precedent = n;
@@ -33,11 +32,9 @@ void liste_double_ajouter_tete(ListeDouble *l, void *donnee)
     l->taille++;
 }
 
-/* Ajoute un élément à la fin de la liste (en O(1) grâce au pointeur queue). */
 void liste_double_ajouter_fin(ListeDouble *l, void *donnee)
 {
     NoeudDouble *n = liste_double_creer_noeud(donnee);
-
     n->precedent = l->queue;
     if (l->queue != NULL) {
         l->queue->suivant = n;
@@ -52,7 +49,6 @@ void *liste_double_retirer_tete(ListeDouble *l)
 {
     NoeudDouble *ancien = l->tete;
     void *donnee;
-
     if (ancien == NULL) {
         return NULL;
     }
@@ -72,7 +68,6 @@ void *liste_double_retirer_fin(ListeDouble *l)
 {
     NoeudDouble *ancien = l->queue;
     void *donnee;
-
     if (ancien == NULL) {
         return NULL;
     }
@@ -98,11 +93,9 @@ int liste_double_est_vide(const ListeDouble *l)
     return l->tete == NULL;
 }
 
-/* Supprime tous les noeuds. Si liberer_donnees vaut 1, fait aussi free() sur chaque élément. */
 void liste_double_vider(ListeDouble *l, int liberer_donnees)
 {
     void *donnee;
-
     while (l->tete != NULL) {
         donnee = liste_double_retirer_tete(l);
         if (liberer_donnees) {
