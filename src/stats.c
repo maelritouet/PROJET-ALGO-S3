@@ -96,7 +96,7 @@ int stats_case_plus_embouteillee(const Entrepot *e, Position *ou)
 void stats_afficher_rapport(const Entrepot *e)
 {
     Bilan b;
-    Position bouchon;
+    Position bouchon = {0, 0};
     int max;
 
     stats_calculer(e, &b);
