@@ -56,7 +56,6 @@ void station_liberer_toutes(Entrepot *e)
     }
 }
 
-/* Renvoie la station située en p, ou NULL s'il n'y en a pas. */
 Station *station_trouver(const Entrepot *e, Position p)
 {
     for (Noeud *n = e->stations.tete; n != NULL; n = n->suivant) {
@@ -84,7 +83,6 @@ int station_rejoindre_file(Station *s, Robot *r)
     return 1;
 }
 
-/* Retire le robot de la file d'attente de la station (s'il y est). */
 void station_quitter_file(Station *s, Robot *r)
 {
     file_retirer(&s->file, r);
@@ -134,7 +132,6 @@ void station_entrer(Station *s, Robot *r)
     s->present = r;
 }
 
-/* Le robot quitte la station, qui redevient libre. */
 void station_sortir(Station *s, Robot *r)
 {
     if (s->present == r) {

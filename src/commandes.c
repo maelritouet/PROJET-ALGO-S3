@@ -8,11 +8,8 @@
 #include "batterie.h"
 #include "config.h"
 
-/* ------------------------------------------------------------------ */
-/*                        Compatibilité robot                          */
-/* ------------------------------------------------------------------ */
+/* ---------- Compatibilité robot ---------- */
 
-/* Renvoie la charge maximale (kg) d'un type de robot. */
 double commandes_charge_max(TYPE_ROBOT type)
 {
     double charges[] = {CHARGE_MAX_LEGER, CHARGE_MAX_STANDARD, CHARGE_MAX_LOURD};
@@ -38,9 +35,7 @@ int commandes_robot_compatible(const Commande *c, const Robot *r)
     return 1;
 }
 
-/* ------------------------------------------------------------------ */
-/*                    Arrivée des commandes et stock                   */
-/* ------------------------------------------------------------------ */
+/* ---------- Arrivée des commandes et stock ---------- */
 
 /* Renvoie la quantité totale de produit p demandée par la commande
  * (le même produit peut apparaître sur plusieurs lignes). */
@@ -92,7 +87,6 @@ static int flotte_compatible(const Entrepot *e, const Commande *c)
     return 0;
 }
 
-/* Refuse une commande et journalise la raison. */
 static void refuser(Entrepot *e, Commande *c, const char *raison)
 {
     char texte[160];
@@ -128,17 +122,13 @@ void commandes_gerer_arrivees(Entrepot *e)
     }
 }
 
-/* ------------------------------------------------------------------ */
-/*                            Affectation                              */
-/* ------------------------------------------------------------------ */
+/* ---------- Affectation ---------- */
 
-/* Un robot est libre s'il n'a pas de commande et n'est pas en panne. */
 static int robot_est_libre(const Robot *r)
 {
     return r->commande == NULL && r->etat != EN_PANNE;
 }
 
-/* Renvoie 1 s'il reste au moins un robot libre. */
 static int il_reste_un_robot_libre(const Entrepot *e)
 {
     for (Noeud *n = e->robots.tete; n != NULL; n = n->suivant) {
@@ -278,9 +268,7 @@ void commandes_affecter(Entrepot *e)
     }
 }
 
-/* ------------------------------------------------------------------ */
-/*                              Tournées                               */
-/* ------------------------------------------------------------------ */
+/* ---------- Tournées ---------- */
 
 /* Renvoie 1 s'il reste des unités de la commande qui ne sont dans aucune tournée. */
 int commandes_reste_a_planifier(const Commande *c)
@@ -424,11 +412,8 @@ void commandes_annuler_dernier_arret(Robot *r)
     free(a);
 }
 
-/* ------------------------------------------------------------------ */
-/*                          Dépôt et fin                               */
-/* ------------------------------------------------------------------ */
+/* ---------- Dépôt et fin ---------- */
 
-/* Renvoie 1 si toutes les lignes de la commande ont été déposées. */
 static int commande_complete(const Commande *c)
 {
     for (Noeud *n = c->lignes.tete; n != NULL; n = n->suivant) {
@@ -472,11 +457,8 @@ void commandes_deposer(Entrepot *e, Robot *r, Produit *p)
     }
 }
 
-/* ------------------------------------------------------------------ */
-/*                            Recherche                                */
-/* ------------------------------------------------------------------ */
+/* ---------- Recherche ---------- */
 
-/* Renvoie la commande d'identifiant "id", ou NULL. */
 Commande *commandes_chercher(const Entrepot *e, const char *id)
 {
     for (Noeud *n = e->commandes.tete; n != NULL; n = n->suivant) {
@@ -488,7 +470,6 @@ Commande *commandes_chercher(const Entrepot *e, const char *id)
     return NULL;
 }
 
-/* Renvoie le nom lisible d'un état de commande. */
 const char *commandes_nom_etat(ETAT_COMMANDE etat)
 {
     const char *noms[] = {"A_VENIR", "EN_ATTENTE", "EN_PREPARATION", "TERMINEE", "EN_RETARD", "REFUSEE"};

@@ -31,7 +31,6 @@ void carte_allouer(Entrepot *e, int largeur, int hauteur)
     }
 }
 
-/* Libère la carte (sans effet si elle n'a pas été allouée). */
 void carte_liberer(Entrepot *e)
 {
     if (e->carte == NULL) {
@@ -64,13 +63,11 @@ int carte_type_depuis_caractere(char c, TYPE_CASE *type)
     return 1;
 }
 
-/* Renvoie le caractère qui représente un type de case. */
 char carte_caractere(TYPE_CASE type)
 {
     return SYMBOLES[type];
 }
 
-/* Renvoie 1 si (x, y) est dans la carte, 0 sinon. */
 int carte_dans_limites(const Entrepot *e, int x, int y)
 {
     return x >= 0 && y >= 0 && x < e->largeur && y < e->hauteur;
@@ -88,7 +85,6 @@ int carte_est_circulation(const Entrepot *e, int x, int y)
     return t == VERS_HAUT || t == VERS_BAS || t == VERS_GAUCHE || t == VERS_DROITE;
 }
 
-/* Renvoie 1 si (x, y) est une station (P ou C), 0 sinon. */
 int carte_est_station(const Entrepot *e, int x, int y)
 {
     if (!carte_dans_limites(e, x, y)) {
@@ -118,7 +114,6 @@ int carte_est_case_acces(const Entrepot *e, int x, int y)
     return (x == 1 && y >= 2) || y == e->hauteur - 2;
 }
 
-/* Renvoie 1 si les deux positions sont identiques. */
 int carte_meme_position(Position a, Position b)
 {
     return a.x == b.x && a.y == b.y;

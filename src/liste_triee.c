@@ -3,7 +3,6 @@
 #include "liste_triee.h"
 #include "liste.h"
 
-/* Met une liste triée dans l'état "vide". */
 void liste_triee_initialiser(ListeTriee *l)
 {
     l->tete = NULL;
@@ -63,7 +62,6 @@ int liste_triee_derniere_cle(const ListeTriee *l)
     return courant->cle;
 }
 
-/* Retire le premier élément et le renvoie (NULL si la liste est vide). */
 void *liste_triee_retirer_tete(ListeTriee *l)
 {
     NoeudTrie *ancien = l->tete;
@@ -103,13 +101,11 @@ int liste_triee_retirer(ListeTriee *l, void *donnee)
     return 1;
 }
 
-/* Renvoie le nombre d'éléments. */
 int liste_triee_taille(const ListeTriee *l)
 {
     return l->taille;
 }
 
-/* Renvoie 1 si la liste est vide, 0 sinon. */
 int liste_triee_est_vide(const ListeTriee *l)
 {
     return l->tete == NULL;

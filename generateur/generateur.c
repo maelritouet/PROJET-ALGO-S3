@@ -1,5 +1,5 @@
 /* Générateur de scénarios (programme séparé).
- * Il écrit dans DOS/SIER les quatre fichiers d'un scénario valide :
+ * Il écrit dans le dossier DOSSIER les quatre fichiers d'un scénario valide :
  * carte.txt, produits.csv, robots.csv et commandes.csv.
  *
  * Paramètres : modifier les #define ci-dessous puis recompiler (make).
@@ -41,11 +41,8 @@ static FILE *ouvrir(const char *nom)
     return f;
 }
 
-/* ------------------------------------------------------------------ */
-/*                               Carte                                 */
-/* ------------------------------------------------------------------ */
+/* ---------- Carte ---------- */
 
-/* Alloue la carte (tableau 2D de caractères) remplie de murs. */
 static char **carte_creer(void)
 {
     char **carte = malloc(HAUTEUR * sizeof(char *));
@@ -126,7 +123,6 @@ static void carte_placer_stations(char **carte)
     }
 }
 
-/* Écrit carte.txt. */
 static void carte_ecrire(char **carte)
 {
     FILE *f = ouvrir("carte.txt");
@@ -142,9 +138,7 @@ static void carte_ecrire(char **carte)
     fclose(f);
 }
 
-/* ------------------------------------------------------------------ */
-/*                              Produits                               */
-/* ------------------------------------------------------------------ */
+/* ---------- Produits ---------- */
 
 /* Choisit une étagère au hasard et renvoie sa position dans *x, *y. */
 static void choisir_etagere(char **carte, int *x, int *y)
@@ -185,9 +179,7 @@ static void produits_ecrire(char **carte)
     fclose(f);
 }
 
-/* ------------------------------------------------------------------ */
-/*                               Robots                                */
-/* ------------------------------------------------------------------ */
+/* ---------- Robots ---------- */
 
 /* Écrit robots.csv : chaque robot sur une case de circulation libre.
  * La case est marquée 'R' dans la carte pendant le tirage, puis la flèche
@@ -213,9 +205,7 @@ static void robots_ecrire(char **carte)
     fclose(f);
 }
 
-/* ------------------------------------------------------------------ */
-/*                              Commandes                              */
-/* ------------------------------------------------------------------ */
+/* ---------- Commandes ---------- */
 
 /* Écrit commandes.csv : ticks d'arrivée croissants, 1 à 4 lignes de
  * produits différents, 20 % d'express. */

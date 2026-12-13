@@ -20,7 +20,6 @@
 /* Longueur utilisée quand un trajet est impossible (batterie jamais suffisante). */
 #define LONGUEUR_IMPOSSIBLE 100000
 
-/* Alloue la table e->distance_charge (toutes les cases à -1). */
 static void batterie_allouer_table(Entrepot *e)
 {
     e->distance_charge = allouer(e->hauteur * sizeof(int *));
@@ -90,7 +89,6 @@ void batterie_preparer(Entrepot *e)
     e->tour_de_refus = batterie_tour_de_refus(e);
 }
 
-/* Libère la table des distances (sans effet si elle n'existe pas). */
 void batterie_liberer(Entrepot *e)
 {
     if (e->distance_charge == NULL) {
@@ -103,7 +101,6 @@ void batterie_liberer(Entrepot *e)
     e->distance_charge = NULL;
 }
 
-/* Renvoie la consommation d'un type de robot, en dixièmes de % par case. */
 int batterie_consommation(TYPE_ROBOT type)
 {
     int consommations[] = {CONSO_LEGER, CONSO_STANDARD, CONSO_LOURD};
@@ -182,7 +179,6 @@ void batterie_consommer(Robot *r)
     }
 }
 
-/* Recharge le robot de RECHARGE_PAR_TICK % (au maximum 100 %). */
 void batterie_recharger(Robot *r)
 {
     r->batterie += RECHARGE_PAR_TICK * 10;

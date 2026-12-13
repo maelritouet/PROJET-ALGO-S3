@@ -69,7 +69,6 @@ void historique_enregistrer(Entrepot *e)
     }
 }
 
-/* Appelée à la fin du programme : supprime toutes les photos. */
 void historique_vider(Entrepot *e)
 {
     InstantHistorique *photo;

@@ -3,14 +3,12 @@
 #include "pile.h"
 #include "liste.h"
 
-/* Met une pile dans l'état "vide". */
 void pile_initialiser(Pile *p)
 {
     p->sommet = NULL;
     p->taille = 0;
 }
 
-/* Pose un élément sur le dessus de la pile. */
 void pile_empiler(Pile *p, void *donnee)
 {
     NoeudPile *n = allouer(sizeof(NoeudPile));
@@ -45,13 +43,11 @@ void *pile_sommet(const Pile *p)
     return p->sommet->donnee;
 }
 
-/* Renvoie le nombre d'éléments de la pile. */
 int pile_taille(const Pile *p)
 {
     return p->taille;
 }
 
-/* Renvoie 1 si la pile est vide, 0 sinon. */
 int pile_est_vide(const Pile *p)
 {
     return p->sommet == NULL;

@@ -21,9 +21,7 @@
  * 5. application des déplacements autorisés ;
  * 6. vérificateur, historique, détection de blocage. */
 
-/* ------------------------------------------------------------------ */
-/*                           Petits outils                             */
-/* ------------------------------------------------------------------ */
+/* ---------- Petits outils ---------- */
 
 /* Renvoie le robot qui occupe la case p, ou NULL si elle est libre. */
 Robot *simulation_robot_en(const Entrepot *e, Position p)
@@ -37,7 +35,6 @@ Robot *simulation_robot_en(const Entrepot *e, Position p)
     return NULL;
 }
 
-/* Renvoie le robot d'identifiant "id", ou NULL. */
 Robot *simulation_chercher_robot(const Entrepot *e, const char *id)
 {
     for (Noeud *n = e->robots.tete; n != NULL; n = n->suivant) {
@@ -49,7 +46,6 @@ Robot *simulation_chercher_robot(const Entrepot *e, const char *id)
     return NULL;
 }
 
-/* Renvoie la station dans laquelle se trouve le robot, ou NULL. */
 static Station *robot_station(const Entrepot *e, const Robot *r)
 {
     if (!carte_est_station(e, r->position.x, r->position.y)) {
@@ -71,9 +67,7 @@ static void memoriser_positions(const Entrepot *e, Position *positions)
     }
 }
 
-/* ------------------------------------------------------------------ */
-/*                       Décisions d'un robot                          */
-/* ------------------------------------------------------------------ */
+/* ---------- Décisions d'un robot ---------- */
 
 /* Change l'objectif du robot. S'il visait une autre station, il quitte
  * sa file d'attente. Son trajet est effacé (il sera recalculé).
@@ -156,9 +150,7 @@ static void robot_decider(Entrepot *e, Robot *r)
     robot_decider_libre(e, r);
 }
 
-/* ------------------------------------------------------------------ */
-/*                    Actions sur place (sans bouger)                  */
-/* ------------------------------------------------------------------ */
+/* ---------- Actions sur place (sans bouger) ---------- */
 
 /* Le robot prend une unité du produit de son premier arrêt (1 tick).
  * Quand l'arrêt est terminé, il est retiré de la liste. */
@@ -211,9 +203,7 @@ static void robot_tomber_en_panne(Entrepot *e, Robot *r)
     stats_evenement(e, texte);
 }
 
-/* ------------------------------------------------------------------ */
-/*                       Intentions de déplacement                     */
-/* ------------------------------------------------------------------ */
+/* ---------- Intentions de déplacement ---------- */
 
 /* Enregistre que le robot veut aller en "cible" pendant ce tick.
  * Un robot lourd n'avance qu'une fois tous les 2 ticks. */
@@ -331,9 +321,7 @@ static void robot_calculer_intention(const Entrepot *e, Robot *r)
     }
 }
 
-/* ------------------------------------------------------------------ */
-/*                       Action d'un robot pour ce tick                */
-/* ------------------------------------------------------------------ */
+/* ---------- Action d'un robot pour ce tick ---------- */
 
 /* Action d'un robot qui se trouve dans une station : déposer (P),
  * recharger (C), rester garé (C), ou sortir vers la case d'accès.
@@ -403,9 +391,7 @@ static int robot_agir(Entrepot *e, Robot *r)
     return 0;
 }
 
-/* ------------------------------------------------------------------ */
-/*                    Conflits et déplacements                         */
-/* ------------------------------------------------------------------ */
+/* ---------- Conflits et déplacements ---------- */
 
 /* Priorité d'un robot selon d'où il vient (plus petit = plus prioritaire) :
  * 0 = il arrive par un couloir, 1 = il sort d'une allée, 2 = il sort
@@ -532,9 +518,7 @@ static void mettre_a_jour_etat(const Entrepot *e, Robot *r)
     }
 }
 
-/* ------------------------------------------------------------------ */
-/*                        Blocage et fin                               */
-/* ------------------------------------------------------------------ */
+/* ---------- Blocage et fin ---------- */
 
 /* Renvoie 1 si au moins un robot (pas en panne) a une commande en cours. */
 static int mission_en_cours(const Entrepot *e)
@@ -585,9 +569,7 @@ int simulation_terminee(const Entrepot *e)
     return 1;
 }
 
-/* ------------------------------------------------------------------ */
-/*                    Initialisation, tick, libération                 */
-/* ------------------------------------------------------------------ */
+/* ---------- Initialisation, tick, libération ---------- */
 
 /* Prépare la simulation après la lecture : tableaux de positions pour le
  * vérificateur, table des distances de recharge, journal, premier état

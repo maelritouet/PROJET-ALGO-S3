@@ -42,7 +42,6 @@ void interaction_afficher_direct(const Entrepot *e)
     affichage_ecran(e, e->historique.queue->donnee, 0);
 }
 
-/* Affiche l'aide des commandes et l'invite "> ". */
 static void afficher_invite(const Entrepot *e)
 {
     printf("\n[Entree] tick suivant | c continuer %d ticks | v <ms> vitesse (%d ms) | r <id> robot\n",
@@ -56,7 +55,6 @@ static void afficher_invite(const Entrepot *e)
  * NULL = on regarde le présent. */
 static void reculer(Entrepot *e)
 {
-    /* Si on est au présent, on part de la photo la plus récente. */
     if (e->curseur_historique == NULL) {
         e->curseur_historique = e->historique.queue;
     }
@@ -71,7 +69,6 @@ static void reculer(Entrepot *e)
  * Quand on retombe sur le présent, on revient à l'affichage normal. */
 static void avancer(Entrepot *e)
 {
-    /* Déjà au présent : rien à avancer. */
     if (e->curseur_historique == NULL) {
         interaction_afficher_direct(e);
         return;

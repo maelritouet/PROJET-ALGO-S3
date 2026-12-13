@@ -3,7 +3,6 @@
 #include "file.h"
 #include "liste.h"
 
-/* Met une file dans l'état "vide". */
 void file_initialiser(File *f)
 {
     f->tete = NULL;
@@ -11,7 +10,6 @@ void file_initialiser(File *f)
     f->taille = 0;
 }
 
-/* Ajoute un élément à la fin de la file. */
 void file_enfiler(File *f, void *donnee)
 {
     NoeudFile *n = allouer(sizeof(NoeudFile));
@@ -54,7 +52,6 @@ void *file_premier(const File *f)
     return f->tete->donnee;
 }
 
-/* Renvoie 1 si "donnee" est dans la file, 0 sinon. */
 int file_contient(const File *f, const void *donnee)
 {
     NoeudFile *courant = f->tete;
@@ -96,13 +93,11 @@ int file_retirer(File *f, void *donnee)
     return 1;
 }
 
-/* Renvoie le nombre d'éléments dans la file. */
 int file_taille(const File *f)
 {
     return f->taille;
 }
 
-/* Renvoie 1 si la file est vide, 0 sinon. */
 int file_est_vide(const File *f)
 {
     return f->tete == NULL;

@@ -134,7 +134,6 @@ void stats_evenement(Entrepot *e, const char *texte)
     }
 }
 
-/* Renvoie le nom lisible d'un état de robot. */
 const char *stats_nom_etat_robot(ETAT_ROBOT etat)
 {
     const char *noms[] = {"LIBRE", "EN_MISSION", "EN_ATTENTE", "EN_CHARGE", "EN_PANNE"};
@@ -142,7 +141,6 @@ const char *stats_nom_etat_robot(ETAT_ROBOT etat)
     return noms[etat];   /* même ordre que l'énuméré ETAT_ROBOT */
 }
 
-/* Renvoie le nom lisible d'un type de robot. */
 const char *stats_nom_type_robot(TYPE_ROBOT type)
 {
     const char *noms[] = {"LEGER", "STANDARD", "LOURD"};

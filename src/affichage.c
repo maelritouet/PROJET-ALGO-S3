@@ -27,14 +27,12 @@
 #define BOUCHON_MOYEN  "\033[30;43m"     /* jaune foncé */
 #define BOUCHON_FORT   "\033[97;41m"     /* rouge */
 
-/* Une couleur de fond par état de robot. */
 #define COULEUR_LIBRE      "\033[1;30;47m"    /* blanc */
 #define COULEUR_MISSION    "\033[1;30;42m"    /* vert */
 #define COULEUR_ATTENTE    "\033[1;30;43m"    /* jaune */
 #define COULEUR_CHARGE     "\033[1;30;46m"    /* cyan */
 #define COULEUR_PANNE      "\033[1;97;41m"    /* rouge */
 
-/* Renvoie la couleur à utiliser pour un robot dans cet état. */
 static const char *couleur_robot(ETAT_ROBOT etat)
 {
     switch (etat) {
@@ -142,7 +140,6 @@ static void afficher_case(const Entrepot *e, const InstantHistorique *photo, int
     }
 }
 
-/* Affiche toute la carte : ligne par ligne (y), case par case (x). */
 static void afficher_grille(const Entrepot *e, const InstantHistorique *photo)
 {
     int max_attentes = stats_case_plus_embouteillee(e, NULL);
@@ -155,7 +152,6 @@ static void afficher_grille(const Entrepot *e, const InstantHistorique *photo)
     }
 }
 
-/* Affiche la légende des couleurs des robots. */
 static void afficher_legende(void)
 {
     printf("Legende robots : ");
@@ -184,7 +180,6 @@ static void afficher_stations(const Entrepot *e)
             printf("-   ");
         }
 
-        /* On parcourt la file d'attente de la station. */
         printf(" file:");
         for (f = s->file.tete; f != NULL; f = f->suivant) {
             r = f->donnee;
@@ -245,7 +240,6 @@ void affichage_ecran(const Entrepot *e, const InstantHistorique *photo, int en_h
         printf("   en attente %d   erreurs %d   score %d\n", en_attente, e->stats.erreurs, b.score);
     }
 
-    /* 2. La carte et la légende */
     afficher_grille(e, photo);
     afficher_legende();
     if (e->afficher_bouchons) {
@@ -328,7 +322,6 @@ void affichage_commande(const Commande *c)
     }
     printf(", tick de fin %d\n", c->tick_fin);
 
-    /* Une ligne par produit commandé. */
     for (Noeud *n = c->lignes.tete; n != NULL; n = n->suivant) {
         l = n->donnee;
         printf("  %s (%s) : demande %d, deposee %d\n", l->produit->reference, l->produit->nom,

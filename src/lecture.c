@@ -12,9 +12,7 @@
 #define TAILLE_CHEMIN 512
 #define MAX_CHAMPS 8
 
-/* ------------------------------------------------------------------ */
-/*                      Outils de lecture de texte                     */
-/* ------------------------------------------------------------------ */
+/* ---------- Outils de lecture de texte ---------- */
 
 /* Lit une ligne du fichier et retire le saut de ligne final ("\n" ou "\r\n").
  * Renvoie 1 si une ligne a été lue, 0 en fin de fichier,
@@ -37,7 +35,6 @@ static int lire_ligne(FILE *f, char *ligne, int taille)
     return 1;
 }
 
-/* Renvoie 1 si la ligne ne contient que des espaces (ou rien). */
 static int ligne_est_vide(const char *ligne)
 {
     for (int i = 0; ligne[i] != '\0'; i++) {
@@ -125,9 +122,7 @@ static FILE *ouvrir(const char *dossier, const char *nom, char *chemin)
     return f;
 }
 
-/* ------------------------------------------------------------------ */
-/*                        Initialisation                               */
-/* ------------------------------------------------------------------ */
+/* ---------- Initialisation ---------- */
 
 /* Met l'entrepôt dans un état vide et cohérent (toutes les listes vides,
  * aucun tableau alloué). À appeler avant la lecture. */
@@ -137,9 +132,7 @@ void entrepot_initialiser(Entrepot *e)
     e->delai_ms = VITESSE_MS;
 }
 
-/* ------------------------------------------------------------------ */
-/*                              carte.txt                              */
-/* ------------------------------------------------------------------ */
+/* ---------- carte.txt ---------- */
 
 /* Lit la première ligne de carte.txt (largeur et hauteur) et alloue la carte.
  * Renvoie 1 si c'est correct, 0 sinon. */
@@ -228,9 +221,7 @@ static int lecture_carte(Entrepot *e, const char *dossier)
     return ok;
 }
 
-/* ------------------------------------------------------------------ */
-/*                            produits.csv                             */
-/* ------------------------------------------------------------------ */
+/* ---------- produits.csv ---------- */
 
 /* Renvoie le produit de référence "reference", ou NULL s'il n'existe pas.
  * (Recherche par référence dans la liste simple du catalogue.) */
@@ -245,7 +236,6 @@ Produit *lecture_chercher_produit(const Entrepot *e, const char *reference)
     return NULL;
 }
 
-/* Convertit un texte en catégorie de produit. Renvoie 1 si valide. */
 static int lire_categorie(const char *texte, CATEGORIE_PRODUIT *categorie)
 {
     if (strcmp(texte, "STANDARD") == 0) {
@@ -294,11 +284,8 @@ static int lecture_un_produit(Entrepot *e, char *champs[], const char *chemin, i
     return 0;
 }
 
-/* ------------------------------------------------------------------ */
-/*                             robots.csv                              */
-/* ------------------------------------------------------------------ */
+/* ---------- robots.csv ---------- */
 
-/* Convertit un texte en type de robot. Renvoie 1 si valide. */
 static int lire_type_robot(const char *texte, TYPE_ROBOT *type)
 {
     if (strcmp(texte, "LEGER") == 0) {
@@ -357,11 +344,8 @@ static int lecture_un_robot(Entrepot *e, char *champs[], const char *chemin, int
     return 0;
 }
 
-/* ------------------------------------------------------------------ */
-/*                            commandes.csv                            */
-/* ------------------------------------------------------------------ */
+/* ---------- commandes.csv ---------- */
 
-/* Libère une commande et ses lignes. */
 static void commande_liberer(Commande *c)
 {
     liste_vider(&c->lignes, 1);
@@ -410,7 +394,6 @@ static int lecture_lignes(Entrepot *e, Commande *c, char *texte, const char *che
     return 1;
 }
 
-/* Alloue une commande vide. */
 static Commande *commande_creer(void)
 {
     Commande *c = allouer(sizeof(Commande));
@@ -450,9 +433,7 @@ static int lecture_une_commande(Entrepot *e, char *champs[], const char *chemin,
     return 0;
 }
 
-/* ------------------------------------------------------------------ */
-/*                    Lecture générique d'un CSV                       */
-/* ------------------------------------------------------------------ */
+/* ---------- Lecture générique d'un CSV ---------- */
 
 /* Lit un fichier CSV ligne par ligne (en sautant l'en-tête et les lignes
  * vides) et appelle la fonction de lecture adaptée à chaque ligne.
@@ -499,9 +480,7 @@ static int lecture_csv(Entrepot *e, const char *dossier, const char *nom, int ty
     return ok;
 }
 
-/* ------------------------------------------------------------------ */
-/*                       Lecture du scénario                           */
-/* ------------------------------------------------------------------ */
+/* ---------- Lecture du scénario ---------- */
 
 /* Initialise l'entrepôt puis lit les quatre fichiers du dossier
  * (carte, produits, robots, commandes, dans cet ordre car chacun a besoin

@@ -5,19 +5,16 @@
 /* Ce module refait volontairement ses propres petits calculs sur la carte
  * (sans utiliser carte.c ni simulation.c) pour rester indépendant. */
 
-/* Renvoie 1 si le type de case est une flèche (case de circulation). */
 static int est_fleche(TYPE_CASE t)
 {
     return t == VERS_HAUT || t == VERS_BAS || t == VERS_GAUCHE || t == VERS_DROITE;
 }
 
-/* Renvoie 1 si le type de case est une station. */
 static int est_station(TYPE_CASE t)
 {
     return t == STATION_PREPARATION || t == STATION_CHARGE;
 }
 
-/* Renvoie 1 si les deux positions sont voisines (distance 1). */
 static int sont_voisines(Position a, Position b)
 {
     return abs(a.x - b.x) + abs(a.y - b.y) == 1;
