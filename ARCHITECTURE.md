@@ -1,10 +1,8 @@
 # Document d'architecture — Simulateur d'entrepôt logistique
 
-*Brouillon à mettre en forme en PDF (10 pages maximum).*
-
 Groupe : Mael, Este, Aurélie, Shahan, Thibault
 
-Niveaux réalisés : **niveau 1 et niveau 2 complets**. Pas de niveau 3.
+Niveaux réalisés : **niveau 1 et niveau 2 complets**, et deux fonctionnalités du **niveau 3** : affectation au robot qui terminera le plus tôt, carte des bouchons.
 
 ---
 
@@ -29,9 +27,9 @@ Un tick se déroule ainsi (`simulation_tick`, `src/simulation.c`) :
 
 | Module | Rôle |
 |---|---|
-| `config.h` | toutes les constantes (scénario, affichage, graine, ticks max, vitesse, raccourcis, tournées) |
+| `config.h` | toutes les constantes (scénario, affichage, graine, ticks max, vitesse, raccourcis, tournées, affectation) |
 | `types.h` | tous les énumérés et toutes les structures (contrat commun) |
-| `liste`, `liste_triee`, `liste_double`, `pile`, `file` | nos structures de données génériques (`void *`) |
+| `liste`, `liste_triee`, `liste_double`, `pile`, `file` | nos structures de données génériques (`void *`) ; `liste` fournit aussi `allouer()`, un `malloc` qui arrête le programme si la mémoire manque |
 | `carte` | tableau 2D dynamique, accès aux cases, case de prélèvement, case d'accès, vérification de l'organisation de la carte |
 | `lecture` | lecture et validation des 4 fichiers, messages `fichier:ligne: cause` |
 | `trajet` | plus court chemin (BFS) sur le graphe orienté des cases |
@@ -40,7 +38,7 @@ Un tick se déroule ainsi (`simulation_tick`, `src/simulation.c`) :
 | `batterie` | consommation, recharge, règles de sécurité |
 | `simulation` | boucle de tick, décisions des robots, conflits, déplacements, blocage |
 | `verificateur` | contrôle indépendant de chaque tick |
-| `stats` | bilan, score, rapport, journal |
+| `stats` | bilan, score, rapport, journal, case du plus gros bouchon |
 | `historique` | 300 derniers ticks |
 | `affichage`, `interaction` | rendu ANSI, commandes au clavier |
 | `main.c` | enchaîne lecture, boucle, rapport |
@@ -52,8 +50,8 @@ carte          : -
 trajet         : carte
 station        : carte, trajet
 batterie       : carte, trajet
-lecture        : carte, station
-commandes      : station, trajet, stats
+lecture        : carte, station, simulation, commandes   (recherche des doublons)
+commandes      : station, trajet, stats, batterie
 historique     : -
 verificateur   : -            (indépendant : ne connaît que types.h)
 stats          : -
@@ -93,7 +91,7 @@ Toutes nos structures stockent des `void *`. Le même code sert pour des robots,
 | Liste double | `liste_double` | **historique** des 300 derniers ticks, parcouru en arrière (`b`) et en avant (`a`) |
 | Pile | `pile` | **bac du robot** : une entrée par unité prise ; le dépôt se fait du dessus vers le dessous |
 | File | `file` | **file d'attente de chaque station** (3 robots au plus), **commandes standard en attente** |
-| Tableau 2D dynamique | `carte` | la carte `TYPE_CASE carte[hauteur][largeur]`, allouée aux dimensions lues ; aussi la table `distance_charge` (voir §7) |
+| Tableau 2D dynamique | `carte` | la carte `TYPE_CASE carte[hauteur][largeur]`, allouée aux dimensions lues ; aussi la table `distance_charge` (voir §7) et le compteur des bouchons `attentes` (voir §11) |
 
 Aucun tableau de taille fixe pour les robots, les produits ou les commandes. Les seuls tableaux de taille fixe sont de petits tampons de texte (identifiants, lignes lues).
 
@@ -218,24 +216,24 @@ Ainsi, la file ne contient que des robots présents devant la station. Nos premi
 - **Blocage** : si, pendant 20 ticks, aucun robot n'agit (ni déplacement, ni prise, ni dépôt, ni recharge) alors que des missions sont en cours, le programme affiche les robots concernés et s'arrête proprement. Nous comptons aussi les prises, dépôts et recharges comme de l'activité : un robot qui charge 20 ticks n'est pas un blocage.
 - **Mode sans affichage** : `AFFICHAGE 0`.
 - **Générateur** (`generateur/generateur.c`, paramétré par des `#define`) : il produit une carte valide de la taille voulue (une colonne sur trois est une allée ; une étagère qui toucherait deux allées devient un mur), des produits sur des étagères, des robots sur des cases libres, et des commandes à ticks croissants. `make scenario` génère `scenarios/05_reference` : 41 × 15, 15 robots, 120 produits, 500 commandes.
-- **Performance** : `04_grand` (60 × 30, 20 robots, 1000 commandes) tourne en **0,7 s** en mode sans affichage. Les BFS ne sont faits qu'au moment des décisions, pas à chaque tick ; la distance de recharge est précalculée.
+- **Performance** : `04_grand` (60 × 30, 20 robots, 1000 commandes) tourne en **0,4 s** en mode sans affichage. Les BFS ne sont faits qu'au moment des décisions, pas à chaque tick ; la distance de recharge est précalculée.
 - **Déterminisme** : `srand(GRAINE)` est appelé une fois. La simulation n'utilise pas le hasard, les robots sont toujours parcourus dans l'ordre du fichier et les listes triées conservent l'ordre d'arrivée à clé égale. Deux exécutions donnent des sorties et des journaux identiques octet par octet.
 
 ---
 
 ## 10. Résultats
 
-Mode sans affichage, `GRAINE 42`. Temps mesurés sur une machine de développement.
+Mode sans affichage, `GRAINE 42`, `AFFECTATION_RAPIDE 1` sauf mention contraire.
 
 **Effet des raccourcis** (`TOURNEES 1`) :
 
 | Scénario | Sans raccourcis (`RACCOURCIS 0`) | Avec raccourcis (`RACCOURCIS 1`) |
 |---|---|---|
-| 01_exemple | score 23 — 3 terminées dont 1 en retard — 230 ticks | **score 30** — 3 à l'heure — 112 ticks |
+| 01_exemple | score 23 — 3 terminées dont 1 en retard — 112 ticks | **score 30** — 3 à l'heure — 112 ticks |
 | 02_petit | score 236 — 60 terminées (52 en retard) — 2726 ticks | score 236 — 60 terminées (52 en retard) — 2886 ticks |
-| 03_moyen | score 2327 — 491 terminées (369 en retard) — 31 483 ticks | **score 2439** — 491 terminées (353 en retard) — 28 755 ticks |
-| 04_grand | score 3348 — **913** terminées (826 en retard) — arrêt à 50 000 ticks | **score 3583** — **968** terminées (871 en retard) — 38 767 ticks |
-| 05_reference | score 1561 — 455 terminées (427 en retard) — 43 497 ticks | score 1568 — 455 terminées (426 en retard) — 37 784 ticks |
+| 03_moyen | score 2404 — 491 terminées (358 en retard) — 31 810 ticks | **score 2453** — 491 terminées (351 en retard) — 30 380 ticks |
+| 04_grand | score 3507 — **945** terminées (849 en retard) — arrêt à 50 000 ticks | **score 3618** — **968** terminées (866 en retard) — 36 357 ticks |
+| 05_reference | score 1568 — 455 terminées (426 en retard) — 47 105 ticks | **score 1596** — 455 terminées (422 en retard) — 39 657 ticks |
 
 Les raccourcis réduisent fortement la durée totale (moins de tours complets), surtout sur les grandes cartes. Sans raccourcis, un tour de refus devant une station C est un tour complet de la carte. Les robots lourds de `04_grand` doivent alors se recharger après chaque arrêt et n'ont pas fini en 50 000 ticks.
 
@@ -244,21 +242,54 @@ Les raccourcis réduisent fortement la durée totale (moins de tours complets), 
 | Scénario | Sans tournées (`TOURNEES 0`) | Avec tournées (`TOURNEES 1`) |
 |---|---|---|
 | 02_petit | 215 | **236** |
-| 03_moyen | 2348 | **2439** |
-| 04_grand | **3618** | 3583 |
-| 05_reference | 1568 | 1568 |
+| 03_moyen | 2292 | **2453** |
+| 04_grand | 3604 | **3618** |
+| 05_reference | 1568 | **1596** |
 
-Les tournées aident sur les petites cartes. Sur `04_grand`, regrouper des arrêts situés dans des allées différentes coûte un tour de circuit par allée, ce qui annule le gain.
+Les tournées aident surtout sur les petites cartes. Sur `04_grand`, regrouper des arrêts situés dans des allées différentes coûte un tour de circuit par allée, ce qui réduit le gain.
+
+**Effet de l'affectation au robot le plus rapide** (niveau 3, `RACCOURCIS 1`, `TOURNEES 1`) :
+
+| Scénario | Robot le plus proche (`AFFECTATION_RAPIDE 0`) | Robot qui finit le plus tôt (`AFFECTATION_RAPIDE 1`) |
+|---|---|---|
+| 01_exemple | 30 | 30 |
+| 02_petit | 236 | 236 |
+| 03_moyen | 2439 | **2453** (+0,6 %) |
+| 04_grand | 3583 | **3618** (+1,0 %) |
+| 05_reference | 1568 | **1596** (+1,8 %) |
+
+Le gain est faible mais régulier, et 04_grand termine 2 400 ticks plus tôt. Nous avons aussi essayé de laisser une commande attendre un robot rapide occupé plutôt que de la confier à un robot lourd libre : +12 % sur `02_petit` mais −1 % sur `03_moyen` et `04_grand`, pour un total presque identique. Nous avons gardé la version la plus simple.
 
 Sur toutes ces exécutions : **0 erreur du vérificateur, 0 panne**.
 
 ---
 
-## 11. Choix et limites
+## 11. Niveau 3
+
+**Affectation au robot qui terminera le plus tôt** (`commandes.c`, `temps_estime`). Pour chaque robot libre et compatible, on estime le temps total de la commande :
+
+```
+temps = (trajet jusqu'au premier arrêt + tournées × boucle) × ticks_par_case
+        + 2 × unités + recharge manquante
+```
+
+- `boucle` = trajet du premier arrêt jusqu'à la station P de la commande ;
+- `tournées` = 1 + poids total / charge maximale du robot ;
+- `ticks_par_case` = 2 pour un robot lourd, 1 sinon ;
+- 2 ticks par unité : 1 pour la prendre, 1 pour la déposer ;
+- recharge manquante = (100 % − batterie) / 5 % par tick.
+
+On choisit le plus petit temps. L'estimation est volontairement grossière (elle ignore les files d'attente et les bouchons) : elle sert à départager les robots, pas à prédire l'heure exacte. `AFFECTATION_RAPIDE 0` revient à la règle du niveau 2.
+
+**Carte des bouchons** (`simulation.c`, `affichage.c`, `stats.c`). Un tableau `attentes[y][x]`, alloué avec la carte, compte les ticks où un robot voulait avancer mais a dû attendre sur cette case (case occupée ou priorité perdue). En mode affichage, la touche `e` colore les flèches selon trois niveaux, par rapport à la case la plus embouteillée (jaune clair : jusqu'au tiers du maximum, jaune foncé : jusqu'aux deux tiers, rouge : au-delà). Le rapport final indique la case du plus gros bouchon : sur `04_grand`, la case (2,28), au bas de la colonne de retour, devant les stations, avec 4 389 ticks d'attente.
+
+---
+
+## 12. Choix et limites
 
 - **Une commande, un robot** : un même robot fait toutes les tournées d'une commande. Une commande qui contient un produit volumineux attend donc un robot lourd, même pour ses produits légers. C'est le principal goulot de `03_moyen`, qui n'a qu'un seul robot lourd.
 - **Produit fragile = une unité par tournée** : c'est la lecture stricte de « rien au-dessus ». Une lecture plus souple (plusieurs unités du même produit fragile, prises en dernier) améliore le score de 3 à 35 % selon le scénario (essai : `02_petit` passe de 236 à 320), mais nous ne l'avons pas retenue.
-- **Beaucoup de commandes en retard** : les scénarios fournis demandent plus que ce que la flotte peut livrer avec ces règles. Chaque changement d'allée coûte un tour de circuit, les robots lourds n'avancent qu'un tick sur deux, et les robots légers (10 kg) ne peuvent pas prendre beaucoup de commandes. Nous n'avons pas cherché à optimiser le score au-delà du niveau 2 (pas de niveau 3).
+- **Beaucoup de commandes en retard** : les scénarios fournis demandent plus que ce que la flotte peut livrer avec ces règles. Chaque changement d'allée coûte un tour de circuit, les robots lourds n'avancent qu'un tick sur deux, et les robots légers (10 kg) ne peuvent pas prendre beaucoup de commandes. L'affectation du niveau 3 ne gagne que 1 à 2 %.
 - **Attente devant une station** : le robot premier de la file attend une case avant la station si elle est occupée, et bloque brièvement la circulation derrière lui (au plus le temps d'une recharge, 20 ticks).
 - **Robot en panne** : il garde sa commande, qui ne sera jamais terminée. Les marges de batterie rendent ce cas absent des scénarios testés.
 - **Interaction** : sans bibliothèque non standard, on ne peut pas interrompre le mode continu au clavier. Il s'arrête de lui-même après `TICKS_CONTINU` ticks.
