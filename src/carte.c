@@ -26,10 +26,13 @@ void carte_allouer(Entrepot *e, int largeur, int hauteur)
     e->largeur = largeur;
     e->hauteur = hauteur;
     e->carte = allouer(hauteur * sizeof(TYPE_CASE *));
+    e->attentes = allouer(hauteur * sizeof(int *));
     for (y = 0; y < hauteur; y++) {
         e->carte[y] = allouer(largeur * sizeof(TYPE_CASE));
+        e->attentes[y] = allouer(largeur * sizeof(int));
         for (x = 0; x < largeur; x++) {
             e->carte[y][x] = MUR;
+            e->attentes[y][x] = 0;
         }
     }
 }
@@ -46,9 +49,12 @@ void carte_liberer(Entrepot *e)
     }
     for (y = 0; y < e->hauteur; y++) {
         free(e->carte[y]);
+        free(e->attentes[y]);
     }
     free(e->carte);
+    free(e->attentes);
     e->carte = NULL;
+    e->attentes = NULL;
 }
 
 /*

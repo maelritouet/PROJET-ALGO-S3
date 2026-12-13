@@ -24,6 +24,11 @@
 #define FOND_BLEU     "\033[44;97m"     /* stations de charge C */
 #define BRIQUE        "\033[37;100m"    /* murs : texte gris clair sur fond gris */
 
+/* Carte des bouchons (niveau 3) : du moins au plus embouteillé. */
+#define BOUCHON_FAIBLE "\033[30;103m"    /* jaune clair */
+#define BOUCHON_MOYEN  "\033[30;43m"     /* jaune foncé */
+#define BOUCHON_FORT   "\033[97;41m"     /* rouge */
+
 /* Une couleur de fond par état de robot. */
 #define COULEUR_LIBRE      "\033[1;30;47m"    /* blanc */
 #define COULEUR_MISSION    "\033[1;30;42m"    /* vert */
@@ -82,11 +87,32 @@ static void afficher_brique(int x, int y)
 }
 
 /*
+ * Couleur d'une flèche. Normalement grise. Avec la carte des bouchons
+ * (touche e), elle dépend du nombre d'attentes sur la case, comparé à la
+ * case la plus embouteillée (max_attentes) : on découpe en 3 niveaux.
+ */
+static const char *couleur_fleche(const Entrepot *e, int x, int y, int max_attentes)
+{
+    int attentes = e->attentes[y][x];
+
+    if (!e->afficher_bouchons || attentes == 0) {
+        return GRIS;
+    }
+    if (attentes * 3 <= max_attentes) {
+        return BOUCHON_FAIBLE;
+    }
+    if (attentes * 3 <= 2 * max_attentes) {
+        return BOUCHON_MOYEN;
+    }
+    return BOUCHON_FORT;
+}
+
+/*
  * Affiche UNE case de la carte. Chaque case prend 2 caractères.
  *   - s'il y a un robot : son numéro (01, 02...) sur sa couleur d'état ;
  *   - sinon ce qu'il y a sur la carte : mur, étagère, flèche ou station.
  */
-static void afficher_case(const Entrepot *e, const InstantHistorique *photo, int x, int y)
+static void afficher_case(const Entrepot *e, const InstantHistorique *photo, int x, int y, int max_attentes)
 {
     int i;
     Position p;
@@ -104,10 +130,10 @@ static void afficher_case(const Entrepot *e, const InstantHistorique *photo, int
     switch (e->carte[y][x]) {
     case MUR:         afficher_brique(x, y);           break;
     case ETAGERE:     printf("%s[]%s", JAUNE, NORMAL); break;
-    case VERS_HAUT:   printf("%s^ %s", GRIS, NORMAL);  break;
-    case VERS_BAS:    printf("%sv %s", GRIS, NORMAL);  break;
-    case VERS_GAUCHE: printf("%s< %s", GRIS, NORMAL);  break;
-    case VERS_DROITE: printf("%s> %s", GRIS, NORMAL);  break;
+    case VERS_HAUT:   printf("%s^ %s", couleur_fleche(e, x, y, max_attentes), NORMAL); break;
+    case VERS_BAS:    printf("%sv %s", couleur_fleche(e, x, y, max_attentes), NORMAL); break;
+    case VERS_GAUCHE: printf("%s< %s", couleur_fleche(e, x, y, max_attentes), NORMAL); break;
+    case VERS_DROITE: printf("%s> %s", couleur_fleche(e, x, y, max_attentes), NORMAL); break;
     case STATION_PREPARATION:
     case STATION_CHARGE:
         /* On demande au module station quelle station est ici
@@ -136,10 +162,11 @@ static void afficher_case(const Entrepot *e, const InstantHistorique *photo, int
 static void afficher_grille(const Entrepot *e, const InstantHistorique *photo)
 {
     int x, y;
+    int max_attentes = stats_case_plus_embouteillee(e, NULL);
 
     for (y = 0; y < e->hauteur; y++) {
         for (x = 0; x < e->largeur; x++) {
-            afficher_case(e, photo, x, y);
+            afficher_case(e, photo, x, y, max_attentes);
         }
         printf("\n");
     }
@@ -248,6 +275,10 @@ void affichage_ecran(const Entrepot *e, const InstantHistorique *photo, int en_h
     /* 2. La carte et la légende */
     afficher_grille(e, photo);
     afficher_legende();
+    if (e->afficher_bouchons) {
+        printf("Bouchons (attentes cumulees par case) : %sfaible%s %smoyen%s %sfort%s\n",
+               BOUCHON_FAIBLE, NORMAL, BOUCHON_MOYEN, NORMAL, BOUCHON_FORT, NORMAL);
+    }
 
     /* 3. Les détails (seulement pour le présent) */
     if (!en_historique) {

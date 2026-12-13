@@ -55,7 +55,7 @@ static void afficher_invite(const Entrepot *e)
 {
     printf("\n[Entree] tick suivant | c continuer %d ticks | v <ms> vitesse (%d ms) | r <id> robot\n",
            TICKS_CONTINU, e->delai_ms);
-    printf("o <id> commande | b reculer / a avancer dans l'historique | q quitter\n> ");
+    printf("o <id> commande | b reculer / a avancer dans l'historique | e bouchons | q quitter\n> ");
     fflush(stdout);   /* force l'affichage de "> " tout de suite */
 }
 
@@ -182,6 +182,11 @@ int interaction_avant_tick(Entrepot *e)
 
         case 'a':                        /* avancer dans l'historique */
             avancer(e);
+            break;
+
+        case 'e':                        /* carte des bouchons (niveau 3) */
+            e->afficher_bouchons = !e->afficher_bouchons;
+            interaction_afficher_direct(e);
             break;
 
         case 'q':                        /* quitter */
