@@ -29,17 +29,9 @@ static void batterie_allouer_table(Entrepot *e)
 {
     int x, y;
 
-    e->distance_charge = malloc(e->hauteur * sizeof(int *));
-    if (e->distance_charge == NULL) {
-        fprintf(stderr, "Erreur : memoire insuffisante (batterie)\n");
-        exit(EXIT_FAILURE);
-    }
+    e->distance_charge = allouer(e->hauteur * sizeof(int *));
     for (y = 0; y < e->hauteur; y++) {
-        e->distance_charge[y] = malloc(e->largeur * sizeof(int));
-        if (e->distance_charge[y] == NULL) {
-            fprintf(stderr, "Erreur : memoire insuffisante (batterie)\n");
-            exit(EXIT_FAILURE);
-        }
+        e->distance_charge[y] = allouer(e->largeur * sizeof(int));
         for (x = 0; x < e->largeur; x++) {
             e->distance_charge[y][x] = -1;
         }
@@ -135,13 +127,9 @@ void batterie_liberer(Entrepot *e)
  */
 int batterie_consommation(TYPE_ROBOT type)
 {
-    if (type == ROBOT_LEGER) {
-        return CONSO_LEGER;
-    }
-    if (type == ROBOT_STANDARD) {
-        return CONSO_STANDARD;
-    }
-    return CONSO_LOURD;
+    int consommations[] = {CONSO_LEGER, CONSO_STANDARD, CONSO_LOURD};
+
+    return consommations[type];   /* même ordre que l'énuméré TYPE_ROBOT */
 }
 
 /*

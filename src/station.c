@@ -11,11 +11,7 @@
  */
 static void station_creer(Entrepot *e, Position p, TYPE_CASE type, int numero)
 {
-    Station *s = malloc(sizeof(Station));
-    if (s == NULL) {
-        fprintf(stderr, "Erreur : memoire insuffisante (station)\n");
-        exit(EXIT_FAILURE);
-    }
+    Station *s = allouer(sizeof(Station));
     snprintf(s->id, TAILLE_ID, "%c%d", type == STATION_PREPARATION ? 'P' : 'C', numero);
     s->type = type;
     s->position = p;

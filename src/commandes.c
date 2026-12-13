@@ -16,13 +16,9 @@
  */
 double commandes_charge_max(TYPE_ROBOT type)
 {
-    if (type == ROBOT_LEGER) {
-        return CHARGE_MAX_LEGER;
-    }
-    if (type == ROBOT_STANDARD) {
-        return CHARGE_MAX_STANDARD;
-    }
-    return CHARGE_MAX_LOURD;
+    double charges[] = {CHARGE_MAX_LEGER, CHARGE_MAX_STANDARD, CHARGE_MAX_LOURD};
+
+    return charges[type];   /* même ordre que l'énuméré TYPE_ROBOT */
 }
 
 /*
@@ -339,11 +335,7 @@ static int rang_de_passage(const Entrepot *e, const Robot *r, Position s)
  */
 static void ajouter_arret(Robot *r, LigneCommande *l, int nb, int rang)
 {
-    Arret *a = malloc(sizeof(Arret));
-    if (a == NULL) {
-        fprintf(stderr, "Erreur : memoire insuffisante (arret)\n");
-        exit(EXIT_FAILURE);
-    }
+    Arret *a = allouer(sizeof(Arret));
     a->produit = l->produit;
     a->quantite = nb;
     a->ligne = l;
@@ -539,13 +531,7 @@ Commande *commandes_chercher(const Entrepot *e, const char *id)
  */
 const char *commandes_nom_etat(ETAT_COMMANDE etat)
 {
-    switch (etat) {
-    case COMMANDE_A_VENIR: return "A_VENIR";
-    case COMMANDE_EN_ATTENTE: return "EN_ATTENTE";
-    case COMMANDE_EN_PREPARATION: return "EN_PREPARATION";
-    case COMMANDE_TERMINEE: return "TERMINEE";
-    case COMMANDE_EN_RETARD: return "EN_RETARD";
-    case COMMANDE_REFUSEE: return "REFUSEE";
-    }
-    return "?";
+    const char *noms[] = {"A_VENIR", "EN_ATTENTE", "EN_PREPARATION", "TERMINEE", "EN_RETARD", "REFUSEE"};
+
+    return noms[etat];   /* même ordre que l'énuméré ETAT_COMMANDE */
 }

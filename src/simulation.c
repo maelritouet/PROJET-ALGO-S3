@@ -659,12 +659,8 @@ void simulation_initialiser(Entrepot *e)
 {
     Noeud *n;
 
-    e->positions_avant = malloc(e->nb_robots * sizeof(Position));
-    e->positions_apres = malloc(e->nb_robots * sizeof(Position));
-    if (e->positions_avant == NULL || e->positions_apres == NULL) {
-        fprintf(stderr, "Erreur : memoire insuffisante (positions)\n");
-        exit(EXIT_FAILURE);
-    }
+    e->positions_avant = allouer(e->nb_robots * sizeof(Position));
+    e->positions_apres = allouer(e->nb_robots * sizeof(Position));
     batterie_preparer(e);
     e->journal = fopen(FICHIER_JOURNAL, "w");
     for (n = e->robots.tete; n != NULL; n = n->suivant) {

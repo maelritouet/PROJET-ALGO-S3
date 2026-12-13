@@ -9,6 +9,11 @@
  * trajet d'un robot (on retire les cases en tête au fur et à mesure).
  */
 
+#include <stddef.h>
+
+/* malloc qui arrête le programme si la mémoire manque (voir liste.c). */
+void *allouer(size_t taille);
+
 typedef struct Noeud {
     void *donnee;
     struct Noeud *suivant;

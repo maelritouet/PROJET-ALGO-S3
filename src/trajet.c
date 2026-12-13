@@ -84,16 +84,12 @@ static int trajet_voisins(const Entrepot *e, Position p, Position arrivee, int c
 static int trajet_bfs(const Entrepot *e, Position depart, Position arrivee, int *parent)
 {
     int nb_cases = e->largeur * e->hauteur;
-    int *a_visiter = malloc(nb_cases * sizeof(int));   /* file du BFS */
+    int *a_visiter = allouer(nb_cases * sizeof(int));   /* file du BFS */
     int debut = 0, fin = 0, i, nb, courant, indice;
     int colonne = trajet_colonne_autorisee(e, arrivee);
     int but = arrivee.y * e->largeur + arrivee.x;
     Position p, voisins[4];
 
-    if (a_visiter == NULL) {
-        fprintf(stderr, "Erreur : memoire insuffisante (BFS)\n");
-        exit(EXIT_FAILURE);
-    }
     for (i = 0; i < nb_cases; i++) {
         parent[i] = -1;
     }
@@ -123,26 +119,13 @@ static int trajet_bfs(const Entrepot *e, Position depart, Position arrivee, int 
 }
 
 /*
- * Alloue le tableau "parent" utilisé par le BFS.
- */
-static int *trajet_allouer_parents(const Entrepot *e)
-{
-    int *parent = malloc(e->largeur * e->hauteur * sizeof(int));
-    if (parent == NULL) {
-        fprintf(stderr, "Erreur : memoire insuffisante (BFS)\n");
-        exit(EXIT_FAILURE);
-    }
-    return parent;
-}
-
-/*
  * Calcule le trajet de "depart" à "arrivee" et le range dans "trajet"
  * (l'ancien contenu est effacé). Le trajet reste vide si les deux cases
  * sont identiques ou si l'arrivée est inaccessible.
  */
 void trajet_calculer(const Entrepot *e, Position depart, Position arrivee, Liste *trajet)
 {
-    int *parent = trajet_allouer_parents(e);
+    int *parent = allouer(e->largeur * e->hauteur * sizeof(int));
     int indice, indice_depart = depart.y * e->largeur + depart.x;
     Position *p;
 
@@ -152,11 +135,7 @@ void trajet_calculer(const Entrepot *e, Position depart, Position arrivee, Liste
            la liste se retrouve dans l'ordre du parcours. */
         indice = arrivee.y * e->largeur + arrivee.x;
         while (indice != indice_depart) {
-            p = malloc(sizeof(Position));
-            if (p == NULL) {
-                fprintf(stderr, "Erreur : memoire insuffisante (trajet)\n");
-                exit(EXIT_FAILURE);
-            }
+            p = allouer(sizeof(Position));
             p->x = indice % e->largeur;
             p->y = indice / e->largeur;
             liste_ajouter_tete(trajet, p);
@@ -172,7 +151,7 @@ void trajet_calculer(const Entrepot *e, Position depart, Position arrivee, Liste
  */
 int trajet_longueur(const Entrepot *e, Position depart, Position arrivee)
 {
-    int *parent = trajet_allouer_parents(e);
+    int *parent = allouer(e->largeur * e->hauteur * sizeof(int));
     int indice, indice_depart = depart.y * e->largeur + depart.x;
     int longueur = -1;
 

@@ -127,14 +127,9 @@ void stats_evenement(Entrepot *e, const char *texte)
  */
 const char *stats_nom_etat_robot(ETAT_ROBOT etat)
 {
-    switch (etat) {
-    case LIBRE: return "LIBRE";
-    case EN_MISSION: return "EN_MISSION";
-    case EN_ATTENTE: return "EN_ATTENTE";
-    case EN_CHARGE: return "EN_CHARGE";
-    case EN_PANNE: return "EN_PANNE";
-    }
-    return "?";
+    const char *noms[] = {"LIBRE", "EN_MISSION", "EN_ATTENTE", "EN_CHARGE", "EN_PANNE"};
+
+    return noms[etat];   /* même ordre que l'énuméré ETAT_ROBOT */
 }
 
 /*
@@ -142,10 +137,7 @@ const char *stats_nom_etat_robot(ETAT_ROBOT etat)
  */
 const char *stats_nom_type_robot(TYPE_ROBOT type)
 {
-    switch (type) {
-    case ROBOT_LEGER: return "LEGER";
-    case ROBOT_STANDARD: return "STANDARD";
-    case ROBOT_LOURD: return "LOURD";
-    }
-    return "?";
+    const char *noms[] = {"LEGER", "STANDARD", "LOURD"};
+
+    return noms[type];   /* même ordre que l'énuméré TYPE_ROBOT */
 }
