@@ -5,6 +5,7 @@
 #include "station.h"
 #include "trajet.h"
 #include "stats.h"
+#include "batterie.h"
 #include "config.h"
 
 /* ------------------------------------------------------------------ */
@@ -200,14 +201,47 @@ static int distance_premier_arret(const Entrepot *e, const Robot *r, const Comma
 }
 
 /*
- * Choisit le robot libre et compatible dont le trajet jusqu'au premier
- * arrêt est le plus court (à égalité, le premier du fichier).
- * Renvoie NULL si aucun robot ne convient.
+ * Estime en combien de ticks le robot r terminerait la commande c
+ * (niveau 3, AFFECTATION_RAPIDE). Estimation volontairement simple :
+ *   - aller au premier arrêt, puis une boucle « arrêt -> station P »
+ *     par tournée nécessaire (poids total / charge max, au moins 1) ;
+ *   - un robot lourd met 2 ticks par case ;
+ *   - 2 ticks par unité (1 pour la prendre, 1 pour la déposer) ;
+ *   - s'il n'a pas une batterie pleine, le temps de recharge qui manque.
+ * d_premier : longueur du trajet jusqu'au premier arrêt (déjà calculée).
+ */
+static int temps_estime(const Entrepot *e, const Robot *r, const Commande *c, int d_premier)
+{
+    Station *station = station_choisir_preparation(e);
+    double poids = 0.0;
+    int unites = 0, tournees, boucle, ticks_par_case, temps;
+    Noeud *n;
+    LigneCommande *premiere = c->lignes.tete->donnee;
+
+    for (n = c->lignes.tete; n != NULL; n = n->suivant) {
+        LigneCommande *l = n->donnee;
+        poids += l->quantite * l->produit->poids;
+        unites += l->quantite;
+    }
+    tournees = 1 + (int)(poids / commandes_charge_max(r->type));
+    boucle = trajet_longueur(e, premiere->produit->prelevement, station->position);
+    ticks_par_case = (r->type == ROBOT_LOURD) ? 2 : 1;
+    temps = (d_premier + tournees * boucle) * ticks_par_case + 2 * unites;
+    temps += (BATTERIE_PLEINE - r->batterie) / (RECHARGE_PAR_TICK * 10);
+    return temps;
+}
+
+/*
+ * Choisit le robot libre et compatible qui convient le mieux :
+ *   - AFFECTATION_RAPIDE = 1 : celui qui terminerait la commande le plus tôt ;
+ *   - AFFECTATION_RAPIDE = 0 : celui dont le trajet jusqu'au premier arrêt
+ *     est le plus court.
+ * À égalité, le premier du fichier. Renvoie NULL si aucun robot ne convient.
  */
 static Robot *choisir_robot(const Entrepot *e, const Commande *c)
 {
     Robot *meilleur = NULL;
-    int d_meilleur = 0, d;
+    int cout_meilleur = 0, d, cout;
     Noeud *n;
 
     for (n = e->robots.tete; n != NULL; n = n->suivant) {
@@ -216,9 +250,13 @@ static Robot *choisir_robot(const Entrepot *e, const Commande *c)
             continue;
         }
         d = distance_premier_arret(e, r, c);
-        if (d >= 0 && (meilleur == NULL || d < d_meilleur)) {
+        if (d < 0) {
+            continue;
+        }
+        cout = AFFECTATION_RAPIDE ? temps_estime(e, r, c, d) : d;
+        if (meilleur == NULL || cout < cout_meilleur) {
             meilleur = r;
-            d_meilleur = d;
+            cout_meilleur = cout;
         }
     }
     return meilleur;

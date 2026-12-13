@@ -34,6 +34,11 @@
    0 = missions simples (niveau 1) : une seule ligne par trajet. */
 #define TOURNEES 1
 
+/* 1 = niveau 3 : une commande est confiée au robot qui la terminera le plus tôt
+       (estimation du temps total : trajets, vitesse, prises, dépôts, recharge).
+   0 = niveau 2 : au robot dont le trajet jusqu'au premier arrêt est le plus court. */
+#define AFFECTATION_RAPIDE 1
+
 /* Nombre de ticks enchaînés par la commande interactive "c". */
 #define TICKS_CONTINU 50
 
