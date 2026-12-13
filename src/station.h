@@ -3,10 +3,8 @@
 
 #include "types.h"
 
-/*
- * Stations de préparation (P) et de charge (C) : création, files
- * d'attente (3 robots au plus), entrée / sortie, choix d'une station.
- */
+/* Stations de préparation (P) et de charge (C) : création, files
+ * d'attente (3 robots au plus), entrée / sortie, choix d'une station. */
 
 void station_creer_toutes(Entrepot *e);
 void station_liberer_toutes(Entrepot *e);

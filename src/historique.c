@@ -3,8 +3,7 @@
 #include "historique.h"
 #include "config.h"
 
-/*
- * HISTORIQUE
+/* HISTORIQUE
  *
  * À la fin de chaque tick, on prend une "photo" des robots :
  * pour chaque robot, sa position et son état.
@@ -14,14 +13,11 @@
  * Grâce aux pointeurs "precedent" et "suivant", on peut ensuite
  * reculer et avancer dans le temps (commandes b et a, voir interaction.c).
  *
- * On ne garde que les TAILLE_HISTORIQUE (300) dernières photos.
- */
+ * On ne garde que les TAILLE_HISTORIQUE (300) dernières photos. */
 
-/*
- * Libère une photo.
+/* Libère une photo.
  * Attention : une photo contient 2 tableaux alloués avec malloc,
- * il faut donc 3 free (les 2 tableaux, puis la photo elle-même).
- */
+ * il faut donc 3 free (les 2 tableaux, puis la photo elle-même). */
 static void liberer_photo(InstantHistorique *photo)
 {
     free(photo->positions);
@@ -29,9 +25,7 @@ static void liberer_photo(InstantHistorique *photo)
     free(photo);
 }
 
-/*
- * Crée une nouvelle photo de l'état actuel des robots.
- */
+/* Crée une nouvelle photo de l'état actuel des robots. */
 static InstantHistorique *prendre_photo(const Entrepot *e)
 {
     InstantHistorique *photo;
@@ -60,11 +54,9 @@ static InstantHistorique *prendre_photo(const Entrepot *e)
     return photo;
 }
 
-/*
- * Appelée par la simulation à la fin de chaque tick.
+/* Appelée par la simulation à la fin de chaque tick.
  * Ajoute la photo du tick à la fin de la liste.
- * S'il y a plus de TAILLE_HISTORIQUE photos, on supprime la plus ancienne.
- */
+ * S'il y a plus de TAILLE_HISTORIQUE photos, on supprime la plus ancienne. */
 void historique_enregistrer(Entrepot *e)
 {
     InstantHistorique *ancienne;
@@ -77,9 +69,7 @@ void historique_enregistrer(Entrepot *e)
     }
 }
 
-/*
- * Appelée à la fin du programme : supprime toutes les photos.
- */
+/* Appelée à la fin du programme : supprime toutes les photos. */
 void historique_vider(Entrepot *e)
 {
     InstantHistorique *photo;

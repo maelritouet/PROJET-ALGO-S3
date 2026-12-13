@@ -3,11 +3,9 @@
 
 #include "types.h"
 
-/*
- * Construction des trajets par parcours en largeur (BFS) sur le graphe
+/* Construction des trajets par parcours en largeur (BFS) sur le graphe
  * orienté des cases. Un trajet est une liste simple de Position *
- * (sans la case de départ, avec la case d'arrivée).
- */
+ * (sans la case de départ, avec la case d'arrivée). */
 
 /* Valeurs possibles de la "colonne autorisée" depuis le couloir haut. */
 #define TOUTES_LES_ALLEES (-2)

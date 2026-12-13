@@ -4,16 +4,14 @@
 #include "stats.h"
 #include "commandes.h"
 
-/*
- * AFFICHAGE
+/* AFFICHAGE
  *
  * On dessine l'entrepôt dans le terminal avec des "séquences ANSI" :
  * ce sont des textes spéciaux qui commencent par \033[ (le caractère Échap).
  * Le terminal ne les affiche pas, il les comprend comme des ordres :
- *   \033[H\033[2J : remettre le curseur en haut et effacer l'écran
- *   \033[0m       : revenir à la couleur normale
- *   \033[1;30;42m : gras (1), texte noir (30), fond vert (42)
- */
+ * \033[H\033[2J : remettre le curseur en haut et effacer l'écran
+ * \033[0m       : revenir à la couleur normale
+ * \033[1;30;42m : gras (1), texte noir (30), fond vert (42) */
 
 #define EFFACER_ECRAN "\033[H\033[2J"
 #define NORMAL        "\033[0m"
@@ -36,9 +34,7 @@
 #define COULEUR_CHARGE     "\033[1;30;46m"    /* cyan */
 #define COULEUR_PANNE      "\033[1;97;41m"    /* rouge */
 
-/*
- * Renvoie la couleur à utiliser pour un robot dans cet état.
- */
+/* Renvoie la couleur à utiliser pour un robot dans cet état. */
 static const char *couleur_robot(ETAT_ROBOT etat)
 {
     switch (etat) {
@@ -51,15 +47,11 @@ static const char *couleur_robot(ETAT_ROBOT etat)
     return NORMAL;
 }
 
-/*
- * Cherche s'il y a un robot sur la case (x, y) dans la photo.
- * Renvoie son indice dans la photo (0, 1, 2...) ou -1 s'il n'y en a pas.
- */
+/* Cherche s'il y a un robot sur la case (x, y) dans la photo.
+ * Renvoie son indice dans la photo (0, 1, 2...) ou -1 s'il n'y en a pas. */
 static int robot_sur_case(const InstantHistorique *photo, int x, int y)
 {
-    int i;
-
-    for (i = 0; i < photo->nb_robots; i++) {
+    for (int i = 0; i < photo->nb_robots; i++) {
         if (photo->positions[i].x == x && photo->positions[i].y == y) {
             return i;
         }
@@ -67,14 +59,12 @@ static int robot_sur_case(const InstantHistorique *photo, int x, int y)
     return -1;
 }
 
-/*
- * Affiche une case de mur sous forme de brique (2 caractères).
+/* Affiche une case de mur sous forme de brique (2 caractères).
  * Une brique fait 4 caractères de large, donc 2 cases.
  * Le "|" est le joint vertical entre deux briques, le "_" le joint horizontal.
  * D'une ligne à l'autre, on décale les joints (comme un vrai mur) :
- *   ligne paire   : ___|___|___|
- *   ligne impaire : _|___|___|__
- */
+ * ligne paire   : ___|___|___|
+ * ligne impaire : _|___|___|__ */
 static void afficher_brique(int x, int y)
 {
     printf("%s", BRIQUE);
@@ -86,11 +76,9 @@ static void afficher_brique(int x, int y)
     printf("%s", NORMAL);
 }
 
-/*
- * Couleur d'une flèche. Normalement grise. Avec la carte des bouchons
+/* Couleur d'une flèche. Normalement grise. Avec la carte des bouchons
  * (touche e), elle dépend du nombre d'attentes sur la case, comparé à la
- * case la plus embouteillée (max_attentes) : on découpe en 3 niveaux.
- */
+ * case la plus embouteillée (max_attentes) : on découpe en 3 niveaux. */
 static const char *couleur_fleche(const Entrepot *e, int x, int y, int max_attentes)
 {
     int attentes = e->attentes[y][x];
@@ -107,11 +95,9 @@ static const char *couleur_fleche(const Entrepot *e, int x, int y, int max_atten
     return BOUCHON_FORT;
 }
 
-/*
- * Affiche UNE case de la carte. Chaque case prend 2 caractères.
- *   - s'il y a un robot : son numéro (01, 02...) sur sa couleur d'état ;
- *   - sinon ce qu'il y a sur la carte : mur, étagère, flèche ou station.
- */
+/* Affiche UNE case de la carte. Chaque case prend 2 caractères.
+ * - s'il y a un robot : son numéro (01, 02...) sur sa couleur d'état ;
+ * - sinon ce qu'il y a sur la carte : mur, étagère, flèche ou station. */
 static void afficher_case(const Entrepot *e, const InstantHistorique *photo, int x, int y, int max_attentes)
 {
     int i;
@@ -156,25 +142,20 @@ static void afficher_case(const Entrepot *e, const InstantHistorique *photo, int
     }
 }
 
-/*
- * Affiche toute la carte : ligne par ligne (y), case par case (x).
- */
+/* Affiche toute la carte : ligne par ligne (y), case par case (x). */
 static void afficher_grille(const Entrepot *e, const InstantHistorique *photo)
 {
-    int x, y;
     int max_attentes = stats_case_plus_embouteillee(e, NULL);
 
-    for (y = 0; y < e->hauteur; y++) {
-        for (x = 0; x < e->largeur; x++) {
+    for (int y = 0; y < e->hauteur; y++) {
+        for (int x = 0; x < e->largeur; x++) {
             afficher_case(e, photo, x, y, max_attentes);
         }
         printf("\n");
     }
 }
 
-/*
- * Affiche la légende des couleurs des robots.
- */
+/* Affiche la légende des couleurs des robots. */
 static void afficher_legende(void)
 {
     printf("Legende robots : ");
@@ -185,18 +166,15 @@ static void afficher_legende(void)
     printf("%spanne%s\n", COULEUR_PANNE, NORMAL);
 }
 
-/*
- * Affiche chaque station : le robot qui est dedans et sa file d'attente.
- */
+/* Affiche chaque station : le robot qui est dedans et sa file d'attente. */
 static void afficher_stations(const Entrepot *e)
 {
-    Noeud *n;
     NoeudFile *f;
     Station *s;
     Robot *r;
 
     printf("%sStations%s\n", GRAS, NORMAL);
-    for (n = e->stations.tete; n != NULL; n = n->suivant) {
+    for (Noeud *n = e->stations.tete; n != NULL; n = n->suivant) {
         s = n->donnee;
 
         printf("  %-3s dedans: ", s->id);
@@ -220,17 +198,14 @@ static void afficher_stations(const Entrepot *e)
     }
 }
 
-/*
- * Affiche une ligne par robot (état, position, batterie, charge, commande).
- */
+/* Affiche une ligne par robot (état, position, batterie, charge, commande). */
 static void afficher_robots(const Entrepot *e)
 {
-    Noeud *n;
     Robot *r;
     int numero = 1;
 
     printf("%sRobots%s\n", GRAS, NORMAL);
-    for (n = e->robots.tete; n != NULL; n = n->suivant) {
+    for (Noeud *n = e->robots.tete; n != NULL; n = n->suivant) {
         r = n->donnee;
 
         /* Même numéro et même couleur que sur la carte. */
@@ -248,12 +223,10 @@ static void afficher_robots(const Entrepot *e)
     }
 }
 
-/*
- * Affiche l'écran complet.
- *   photo         : la photo des robots à dessiner ;
- *   en_historique : 0 = on affiche le présent,
- *                   1 = on revoit un tick passé (on n'affiche que la carte).
- */
+/* Affiche l'écran complet.
+ * photo         : la photo des robots à dessiner ;
+ * en_historique : 0 = on affiche le présent,
+ * 1 = on revoit un tick passé (on n'affiche que la carte). */
 void affichage_ecran(const Entrepot *e, const InstantHistorique *photo, int en_historique)
 {
     Bilan b;
@@ -288,13 +261,10 @@ void affichage_ecran(const Entrepot *e, const InstantHistorique *photo, int en_h
     }
 }
 
-/*
- * Détail d'un robot (commande interactive "r <id>").
- */
+/* Détail d'un robot (commande interactive "r <id>"). */
 void affichage_robot(const Robot *r)
 {
     NoeudPile *p;
-    NoeudTrie *a;
     Produit *produit;
     Arret *arret;
 
@@ -324,7 +294,7 @@ void affichage_robot(const Robot *r)
 
     /* Les arrêts sont dans une LISTE TRIÉE (ordre de passage). */
     printf("\n  arrets restants :");
-    for (a = r->arrets.tete; a != NULL; a = a->suivant) {
+    for (NoeudTrie *a = r->arrets.tete; a != NULL; a = a->suivant) {
         arret = a->donnee;
         printf(" %s x%d en (%d,%d)", arret->produit->reference, arret->quantite,
                arret->produit->prelevement.x, arret->produit->prelevement.y);
@@ -332,12 +302,9 @@ void affichage_robot(const Robot *r)
     printf("\n");
 }
 
-/*
- * Détail d'une commande (commande interactive "o <id>").
- */
+/* Détail d'une commande (commande interactive "o <id>"). */
 void affichage_commande(const Commande *c)
 {
-    Noeud *n;
     LigneCommande *l;
 
     printf("Commande %s : ", c->id);
@@ -362,7 +329,7 @@ void affichage_commande(const Commande *c)
     printf(", tick de fin %d\n", c->tick_fin);
 
     /* Une ligne par produit commandé. */
-    for (n = c->lignes.tete; n != NULL; n = n->suivant) {
+    for (Noeud *n = c->lignes.tete; n != NULL; n = n->suivant) {
         l = n->donnee;
         printf("  %s (%s) : demande %d, deposee %d\n", l->produit->reference, l->produit->nom,
                l->quantite, l->quantite_deposee);

@@ -1,8 +1,6 @@
-/*
- * Programme de test (make test).
+/* Programme de test (make test).
  * Chaque test affiche OK ou ECHEC ; le programme renvoie 1 si au moins
- * un test a échoué.
- */
+ * un test a échoué. */
 #include <stdio.h>
 #include <stdlib.h>
 #include "../src/liste.h"
@@ -18,11 +16,9 @@
 #include "../src/commandes.h"
 #include "../src/verificateur.h"
 
-/*
- * Affiche le résultat d'une vérification et compte les échecs.
+/* Affiche le résultat d'une vérification et compte les échecs.
  * condition : 1 si le test est réussi, nom : description du test,
- * nb_echecs : compteur à incrémenter en cas d'échec.
- */
+ * nb_echecs : compteur à incrémenter en cas d'échec. */
 static void verifier(int condition, const char *nom, int *nb_echecs)
 {
     if (condition) {
@@ -196,15 +192,15 @@ static void tester_lecture(int *nb_echecs)
                                 "scenarios/erreurs/e5_robot_sur_mur",
                                 "scenarios/erreurs/e6_dimensions_fausses"};
     Entrepot e;
-    int i, ok;
+    int ok;
 
     printf("Lecture des fichiers (les messages d'erreur attendus s'affichent)\n");
-    for (i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) {
         ok = lecture_scenario(&e, valides[i]);
         verifier(ok, valides[i], nb_echecs);
         simulation_liberer(&e);
     }
-    for (i = 0; i < 6; i++) {
+    for (int i = 0; i < 6; i++) {
         ok = lecture_scenario(&e, invalides[i]);
         verifier(!ok, invalides[i], nb_echecs);
         simulation_liberer(&e);
@@ -246,11 +242,9 @@ static void tester_trajet(int *nb_echecs)
     simulation_liberer(&e);
 }
 
-/*
- * Planifie la tournée de la commande C0001 (P0001x4 en allée x=3, puis
+/* Planifie la tournée de la commande C0001 (P0001x4 en allée x=3, puis
  * P0002x1 = vase fragile en allée x=12) pour le robot "id".
- * Renvoie le robot (sa liste d'arrêts est remplie).
- */
+ * Renvoie le robot (sa liste d'arrêts est remplie). */
 static Robot *planifier_c0001(Entrepot *e, const char *id)
 {
     Robot *r = simulation_chercher_robot(e, id);

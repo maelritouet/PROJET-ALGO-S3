@@ -3,11 +3,9 @@
 
 #include "types.h"
 
-/*
- * Carte de l'entrepôt : tableau 2D alloué dynamiquement (carte[y][x]),
+/* Carte de l'entrepôt : tableau 2D alloué dynamiquement (carte[y][x]),
  * accès aux cases, vérification de l'organisation imposée par le sujet,
- * case de prélèvement d'une étagère et case d'accès d'une station.
- */
+ * case de prélèvement d'une étagère et case d'accès d'une station. */
 
 void carte_allouer(Entrepot *e, int largeur, int hauteur);
 void carte_liberer(Entrepot *e);

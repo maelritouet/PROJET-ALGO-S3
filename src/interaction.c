@@ -6,31 +6,27 @@
 #include "commandes.h"
 #include "config.h"
 
-/*
- * INTERACTION
+/* INTERACTION
  *
  * Avant chaque tick, main appelle interaction_avant_tick.
  * Le programme est en PAUSE : il affiche la carte, puis une invite "> ",
  * et attend que l'utilisateur tape une commande puis Entrée (lue avec fgets).
  *
- *   Entrée     : faire un tick
- *   c          : mode continu, enchaîner TICKS_CONTINU ticks (50)
- *   v <ms>     : changer la vitesse du mode continu
- *   r <id>     : détail d'un robot
- *   o <id>     : détail d'une commande
- *   b / a      : reculer / avancer dans l'historique
- *   q          : quitter
+ * Entrée     : faire un tick
+ * c          : mode continu, enchaîner TICKS_CONTINU ticks (50)
+ * v <ms>     : changer la vitesse du mode continu
+ * r <id>     : détail d'un robot
+ * o <id>     : détail d'une commande
+ * b / a      : reculer / avancer dans l'historique
+ * q          : quitter
  *
  * Avec la bibliothèque standard, on ne peut pas lire une touche sans Entrée :
- * le mode continu s'arrête donc tout seul au bout de 50 ticks.
- */
+ * le mode continu s'arrête donc tout seul au bout de 50 ticks. */
 
-/*
- * Attend "ms" millisecondes.
+/* Attend "ms" millisecondes.
  * clock() donne le temps écoulé en "tops d'horloge" ;
  * CLOCKS_PER_SEC = nombre de tops par seconde.
- * On boucle jusqu'à ce que le temps voulu soit passé.
- */
+ * On boucle jusqu'à ce que le temps voulu soit passé. */
 static void attendre_ms(int ms)
 {
     clock_t debut = clock();
@@ -40,17 +36,13 @@ static void attendre_ms(int ms)
     }
 }
 
-/*
- * Affiche le présent : la photo la plus récente (queue de l'historique).
- */
+/* Affiche le présent : la photo la plus récente (queue de l'historique). */
 void interaction_afficher_direct(const Entrepot *e)
 {
     affichage_ecran(e, e->historique.queue->donnee, 0);
 }
 
-/*
- * Affiche l'aide des commandes et l'invite "> ".
- */
+/* Affiche l'aide des commandes et l'invite "> ". */
 static void afficher_invite(const Entrepot *e)
 {
     printf("\n[Entree] tick suivant | c continuer %d ticks | v <ms> vitesse (%d ms) | r <id> robot\n",
@@ -59,11 +51,9 @@ static void afficher_invite(const Entrepot *e)
     fflush(stdout);   /* force l'affichage de "> " tout de suite */
 }
 
-/*
- * Commande "b" : recule d'un tick dans l'historique.
+/* Commande "b" : recule d'un tick dans l'historique.
  * e->curseur_historique pointe sur la photo affichée :
- *   NULL = on regarde le présent.
- */
+ * NULL = on regarde le présent. */
 static void reculer(Entrepot *e)
 {
     /* Si on est au présent, on part de la photo la plus récente. */
@@ -77,10 +67,8 @@ static void reculer(Entrepot *e)
     affichage_ecran(e, e->curseur_historique->donnee, 1);
 }
 
-/*
- * Commande "a" : avance d'un tick dans l'historique.
- * Quand on retombe sur le présent, on revient à l'affichage normal.
- */
+/* Commande "a" : avance d'un tick dans l'historique.
+ * Quand on retombe sur le présent, on revient à l'affichage normal. */
 static void avancer(Entrepot *e)
 {
     /* Déjà au présent : rien à avancer. */
@@ -100,10 +88,8 @@ static void avancer(Entrepot *e)
     }
 }
 
-/*
- * Appelée par main avant chaque tick (seulement si AFFICHAGE vaut 1).
- * Renvoie 1 pour faire le tick, 0 pour arrêter la simulation.
- */
+/* Appelée par main avant chaque tick (seulement si AFFICHAGE vaut 1).
+ * Renvoie 1 pour faire le tick, 0 pour arrêter la simulation. */
 int interaction_avant_tick(Entrepot *e)
 {
     char ligne[100];

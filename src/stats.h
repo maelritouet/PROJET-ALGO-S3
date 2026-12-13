@@ -3,9 +3,7 @@
 
 #include "types.h"
 
-/*
- * Statistiques de fin, score, rapport et journal des événements.
- */
+/* Statistiques de fin, score, rapport et journal des événements. */
 
 typedef struct {
     int terminees;        /* à l'heure + en retard */

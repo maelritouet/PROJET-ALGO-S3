@@ -3,18 +3,14 @@
 #include "pile.h"
 #include "liste.h"
 
-/*
- * Met une pile dans l'état "vide".
- */
+/* Met une pile dans l'état "vide". */
 void pile_initialiser(Pile *p)
 {
     p->sommet = NULL;
     p->taille = 0;
 }
 
-/*
- * Pose un élément sur le dessus de la pile.
- */
+/* Pose un élément sur le dessus de la pile. */
 void pile_empiler(Pile *p, void *donnee)
 {
     NoeudPile *n = allouer(sizeof(NoeudPile));
@@ -24,9 +20,7 @@ void pile_empiler(Pile *p, void *donnee)
     p->taille++;
 }
 
-/*
- * Retire l'élément du dessus et le renvoie (NULL si la pile est vide).
- */
+/* Retire l'élément du dessus et le renvoie (NULL si la pile est vide). */
 void *pile_depiler(Pile *p)
 {
     NoeudPile *ancien = p->sommet;
@@ -42,9 +36,7 @@ void *pile_depiler(Pile *p)
     return donnee;
 }
 
-/*
- * Renvoie l'élément du dessus sans le retirer (NULL si vide).
- */
+/* Renvoie l'élément du dessus sans le retirer (NULL si vide). */
 void *pile_sommet(const Pile *p)
 {
     if (p->sommet == NULL) {
@@ -53,26 +45,19 @@ void *pile_sommet(const Pile *p)
     return p->sommet->donnee;
 }
 
-/*
- * Renvoie le nombre d'éléments de la pile.
- */
+/* Renvoie le nombre d'éléments de la pile. */
 int pile_taille(const Pile *p)
 {
     return p->taille;
 }
 
-/*
- * Renvoie 1 si la pile est vide, 0 sinon.
- */
+/* Renvoie 1 si la pile est vide, 0 sinon. */
 int pile_est_vide(const Pile *p)
 {
     return p->sommet == NULL;
 }
 
-/*
- * Vide la pile. Si liberer_donnees vaut 1, fait aussi free() sur
- * chaque élément.
- */
+/* Vide la pile. Si liberer_donnees vaut 1, fait aussi free() sur chaque élément. */
 void pile_vider(Pile *p, int liberer_donnees)
 {
     void *donnee;

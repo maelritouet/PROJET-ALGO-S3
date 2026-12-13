@@ -1,11 +1,9 @@
 #ifndef LISTE_DOUBLE_H
 #define LISTE_DOUBLE_H
 
-/*
- * Liste doublement chaînée générique : chaque noeud connaît son
+/* Liste doublement chaînée générique : chaque noeud connaît son
  * précédent et son suivant, on peut donc la parcourir dans les deux sens.
- * Utilisée pour l'historique des derniers ticks.
- */
+ * Utilisée pour l'historique des derniers ticks. */
 
 typedef struct NoeudDouble {
     void *donnee;

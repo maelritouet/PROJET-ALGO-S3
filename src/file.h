@@ -1,11 +1,9 @@
 #ifndef FILE_H
 #define FILE_H
 
-/*
- * File générique (premier entré, premier sorti).
+/* File générique (premier entré, premier sorti).
  * Utilisée pour : files d'attente des stations (3 robots au plus),
- * commandes standard en attente.
- */
+ * commandes standard en attente. */
 
 typedef struct NoeudFile {
     void *donnee;

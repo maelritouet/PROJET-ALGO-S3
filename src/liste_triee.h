@@ -1,15 +1,13 @@
 #ifndef LISTE_TRIEE_H
 #define LISTE_TRIEE_H
 
-/*
- * Liste simplement chaînée, toujours triée par clé croissante.
+/* Liste simplement chaînée, toujours triée par clé croissante.
  * À clé égale, un nouvel élément est placé APRÈS ceux qui ont déjà
  * cette clé : l'ordre d'arrivée est conservé (important pour le
  * déterminisme).
  * Utilisée pour : commandes à venir (clé = tick d'arrivée), commandes
  * express en attente (clé = échéance), arrêts d'une tournée
- * (clé = rang de passage sur le circuit).
- */
+ * (clé = rang de passage sur le circuit). */
 
 typedef struct NoeudTrie {
     int cle;

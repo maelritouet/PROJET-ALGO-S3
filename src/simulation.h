@@ -3,11 +3,9 @@
 
 #include "types.h"
 
-/*
- * Boucle de simulation : un appel à simulation_tick() fait avancer
+/* Boucle de simulation : un appel à simulation_tick() fait avancer
  * l'entrepôt d'un tick (commandes, décisions des robots, conflits,
- * déplacements, vérificateur, historique, détection de blocage).
- */
+ * déplacements, vérificateur, historique, détection de blocage). */
 
 void simulation_initialiser(Entrepot *e);
 void simulation_tick(Entrepot *e);
