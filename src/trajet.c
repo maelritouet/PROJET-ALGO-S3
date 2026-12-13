@@ -4,28 +4,24 @@
 #include "carte.h"
 #include "config.h"
 
-/*
- * Principe : chaque case de circulation est un sommet d'un graphe orienté.
+/* Principe : chaque case de circulation est un sommet d'un graphe orienté.
  * Les voisins d'une case (les cases où l'on peut aller en un déplacement) :
- *   1. la case indiquée par sa flèche ;
- *   2. sur le couloir haut : la case du dessous si c'est une allée "v"
- *      (seulement l'allée autorisée, voir trajet_colonne_autorisee) ;
- *   3. la station d'arrivée, si la case courante est sa case d'accès ;
- *   4. depuis une station : sa case d'accès (pour en ressortir).
+ * 1. la case indiquée par sa flèche ;
+ * 2. sur le couloir haut : la case du dessous si c'est une allée "v"
+ * (seulement l'allée autorisée, voir trajet_colonne_autorisee) ;
+ * 3. la station d'arrivée, si la case courante est sa case d'accès ;
+ * 4. depuis une station : sa case d'accès (pour en ressortir).
  * Le BFS visite les cases par distance croissante depuis le départ : la
  * première fois qu'il atteint l'arrivée, il a trouvé un plus court chemin.
  * On mémorise pour chaque case "d'où l'on vient" (tableau parent), puis on
- * remonte de l'arrivée jusqu'au départ pour construire la liste.
- */
+ * remonte de l'arrivée jusqu'au départ pour construire la liste. */
 
-/*
- * Indique dans quelle(s) allée(s) un robot du couloir haut a le droit de
+/* Indique dans quelle(s) allée(s) un robot du couloir haut a le droit de
  * descendre pour aller en "arrivee".
- *   - Avec RACCOURCIS : toutes les allées (on obtient le plus court chemin).
- *   - Règle de base : seulement l'allée qui contient la destination, ou
- *     aucune si la destination n'est pas dans une allée (station).
- * Renvoie TOUTES_LES_ALLEES, AUCUNE_ALLEE ou le numéro de colonne.
- */
+ * - Avec RACCOURCIS : toutes les allées (on obtient le plus court chemin).
+ * - Règle de base : seulement l'allée qui contient la destination, ou
+ * aucune si la destination n'est pas dans une allée (station).
+ * Renvoie TOUTES_LES_ALLEES, AUCUNE_ALLEE ou le numéro de colonne. */
 int trajet_colonne_autorisee(const Entrepot *e, Position arrivee)
 {
     if (RACCOURCIS) {
@@ -38,12 +34,10 @@ int trajet_colonne_autorisee(const Entrepot *e, Position arrivee)
     return AUCUNE_ALLEE;
 }
 
-/*
- * Remplit "voisins" avec les cases accessibles en un déplacement depuis p.
+/* Remplit "voisins" avec les cases accessibles en un déplacement depuis p.
  * arrivee : destination du trajet (seule station où l'on a le droit d'entrer).
  * colonne : résultat de trajet_colonne_autorisee.
- * Renvoie le nombre de voisins (4 au maximum).
- */
+ * Renvoie le nombre de voisins (4 au maximum). */
 static int trajet_voisins(const Entrepot *e, Position p, Position arrivee, int colonne, Position voisins[])
 {
     int nb = 0;
@@ -74,13 +68,11 @@ static int trajet_voisins(const Entrepot *e, Position p, Position arrivee, int c
     return nb;
 }
 
-/*
- * Parcours en largeur depuis "depart" jusqu'à "arrivee".
+/* Parcours en largeur depuis "depart" jusqu'à "arrivee".
  * parent : tableau de largeur*hauteur cases ; à la fin, parent[i] contient
  * l'indice de la case d'où l'on vient pour atteindre la case i (-1 si la
  * case n'a pas été atteinte). L'indice d'une case (x, y) vaut y*largeur + x.
- * Renvoie 1 si l'arrivée a été atteinte, 0 sinon.
- */
+ * Renvoie 1 si l'arrivée a été atteinte, 0 sinon. */
 static int trajet_bfs(const Entrepot *e, Position depart, Position arrivee, int *parent)
 {
     int nb_cases = e->largeur * e->hauteur;
@@ -118,11 +110,9 @@ static int trajet_bfs(const Entrepot *e, Position depart, Position arrivee, int 
     return 0;
 }
 
-/*
- * Calcule le trajet de "depart" à "arrivee" et le range dans "trajet"
+/* Calcule le trajet de "depart" à "arrivee" et le range dans "trajet"
  * (l'ancien contenu est effacé). Le trajet reste vide si les deux cases
- * sont identiques ou si l'arrivée est inaccessible.
- */
+ * sont identiques ou si l'arrivée est inaccessible. */
 void trajet_calculer(const Entrepot *e, Position depart, Position arrivee, Liste *trajet)
 {
     int *parent = allouer(e->largeur * e->hauteur * sizeof(int));
@@ -145,10 +135,8 @@ void trajet_calculer(const Entrepot *e, Position depart, Position arrivee, Liste
     free(parent);
 }
 
-/*
- * Renvoie le nombre de déplacements du trajet de "depart" à "arrivee",
- * ou -1 si l'arrivée est inaccessible.
- */
+/* Renvoie le nombre de déplacements du trajet de "depart" à "arrivee",
+ * ou -1 si l'arrivée est inaccessible. */
 int trajet_longueur(const Entrepot *e, Position depart, Position arrivee)
 {
     int *parent = allouer(e->largeur * e->hauteur * sizeof(int));

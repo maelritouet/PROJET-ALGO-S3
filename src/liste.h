@@ -1,13 +1,11 @@
 #ifndef LISTE_H
 #define LISTE_H
 
-/*
- * Liste simplement chaînée générique.
+/* Liste simplement chaînée générique.
  * Chaque noeud contient un pointeur "donnee" vers n'importe quel objet
  * (Robot *, Produit *, LigneCommande *, Position *...).
  * Utilisée pour : robots, catalogue des produits, lignes de commande,
- * trajet d'un robot (on retire les cases en tête au fur et à mesure).
- */
+ * trajet d'un robot (on retire les cases en tête au fur et à mesure). */
 
 #include <stddef.h>
 

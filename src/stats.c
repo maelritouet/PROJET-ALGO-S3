@@ -8,16 +8,13 @@
 #define PENALITE_ERREUR 50
 #define PENALITE_PANNE 20
 
-/*
- * Compte les commandes selon leur état et calcule le temps moyen de
- * préparation (du tick d'arrivée au dernier dépôt).
- */
+/* Compte les commandes selon leur état et calcule le temps moyen de
+ * préparation (du tick d'arrivée au dernier dépôt). */
 static void stats_compter_commandes(const Entrepot *e, Bilan *b)
 {
     long somme_temps = 0;
-    Noeud *n;
 
-    for (n = e->commandes.tete; n != NULL; n = n->suivant) {
+    for (Noeud *n = e->commandes.tete; n != NULL; n = n->suivant) {
         Commande *c = n->donnee;
         if (c->etat == COMMANDE_TERMINEE || c->etat == COMMANDE_EN_RETARD) {
             b->terminees++;
@@ -36,13 +33,9 @@ static void stats_compter_commandes(const Entrepot *e, Bilan *b)
     }
 }
 
-/*
- * Remplit le bilan : commandes, pannes, distance, score.
- */
+/* Remplit le bilan : commandes, pannes, distance, score. */
 void stats_calculer(const Entrepot *e, Bilan *b)
 {
-    Noeud *n;
-
     b->terminees = 0;
     b->en_retard = 0;
     b->refusees = 0;
@@ -52,7 +45,7 @@ void stats_calculer(const Entrepot *e, Bilan *b)
     b->temps_moyen = 0.0;
     stats_compter_commandes(e, b);
 
-    for (n = e->robots.tete; n != NULL; n = n->suivant) {
+    for (Noeud *n = e->robots.tete; n != NULL; n = n->suivant) {
         Robot *r = n->donnee;
         b->distance_totale += r->distance_totale;
         if (r->etat == EN_PANNE) {
@@ -65,14 +58,10 @@ void stats_calculer(const Entrepot *e, Bilan *b)
              - PENALITE_PANNE * b->pannes;
 }
 
-/*
- * Affiche la liste des robots qui ont une mission (utile en cas de blocage).
- */
+/* Affiche la liste des robots qui ont une mission (utile en cas de blocage). */
 static void stats_afficher_robots_en_mission(const Entrepot *e)
 {
-    Noeud *n;
-
-    for (n = e->robots.tete; n != NULL; n = n->suivant) {
+    for (Noeud *n = e->robots.tete; n != NULL; n = n->suivant) {
         Robot *r = n->donnee;
         if (r->commande != NULL) {
             printf("  %s en (%d,%d), etat %s, commande %s\n", r->id, r->position.x,
@@ -81,11 +70,9 @@ static void stats_afficher_robots_en_mission(const Entrepot *e)
     }
 }
 
-/*
- * Cherche la case où les robots ont le plus attendu (carte des bouchons,
+/* Cherche la case où les robots ont le plus attendu (carte des bouchons,
  * niveau 3). Si "ou" n'est pas NULL, il reçoit sa position.
- * Renvoie le nombre d'attentes sur cette case (0 s'il n'y a eu aucun bouchon).
- */
+ * Renvoie le nombre d'attentes sur cette case (0 s'il n'y a eu aucun bouchon). */
 int stats_case_plus_embouteillee(const Entrepot *e, Position *ou)
 {
     int x, y, max = 0;
@@ -104,10 +91,8 @@ int stats_case_plus_embouteillee(const Entrepot *e, Position *ou)
     return max;
 }
 
-/*
- * Affiche le rapport de fin. La dernière ligne est toujours la ligne SCORE
- * au format imposé par le sujet.
- */
+/* Affiche le rapport de fin. La dernière ligne est toujours la ligne SCORE
+ * au format imposé par le sujet. */
 void stats_afficher_rapport(const Entrepot *e)
 {
     Bilan b;
@@ -138,10 +123,8 @@ void stats_afficher_rapport(const Entrepot *e)
            b.score, b.terminees, b.en_retard, b.refusees, e->stats.erreurs, b.pannes, e->tick);
 }
 
-/*
- * Mémorise un événement : il devient le dernier message affiché sous la
- * carte et il est écrit dans le fichier journal (s'il est ouvert).
- */
+/* Mémorise un événement : il devient le dernier message affiché sous la
+ * carte et il est écrit dans le fichier journal (s'il est ouvert). */
 void stats_evenement(Entrepot *e, const char *texte)
 {
     strncpy(e->message, texte, sizeof(e->message) - 1);
@@ -151,9 +134,6 @@ void stats_evenement(Entrepot *e, const char *texte)
     }
 }
 
-/*
- * Renvoie le nom lisible d'un état de robot.
- */
 const char *stats_nom_etat_robot(ETAT_ROBOT etat)
 {
     const char *noms[] = {"LIBRE", "EN_MISSION", "EN_ATTENTE", "EN_CHARGE", "EN_PANNE"};
@@ -161,9 +141,6 @@ const char *stats_nom_etat_robot(ETAT_ROBOT etat)
     return noms[etat];   /* même ordre que l'énuméré ETAT_ROBOT */
 }
 
-/*
- * Renvoie le nom lisible d'un type de robot.
- */
 const char *stats_nom_type_robot(TYPE_ROBOT type)
 {
     const char *noms[] = {"LEGER", "STANDARD", "LOURD"};

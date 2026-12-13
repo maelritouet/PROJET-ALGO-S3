@@ -8,15 +8,13 @@
 #include "pile.h"
 #include "file.h"
 
-/*
- * Contrat commun : tous les énumérés et toutes les structures.
+/* Contrat commun : tous les énumérés et toutes les structures.
  *
  * Remarque sur les énumérés : en C, deux énumérés ne peuvent pas avoir
  * une valeur de même nom. Le sujet utilise STANDARD dans TYPE_ROBOT,
  * CATEGORIE_PRODUIT et PRIORITE, et EN_ATTENTE dans ETAT_ROBOT et
  * ETAT_COMMANDE. On garde donc les noms de types du sujet, et on préfixe
- * les valeurs de ces énumérés (ROBOT_, PRODUIT_, PRIORITE_, COMMANDE_).
- */
+ * les valeurs de ces énumérés (ROBOT_, PRODUIT_, PRIORITE_, COMMANDE_). */
 
 #define TAILLE_ID 16
 #define TAILLE_NOM 64

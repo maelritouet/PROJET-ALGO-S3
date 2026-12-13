@@ -2,11 +2,9 @@
 #include <stdlib.h>
 #include "liste.h"
 
-/*
- * malloc qui vérifie le résultat : si la mémoire manque, le programme
+/* malloc qui vérifie le résultat : si la mémoire manque, le programme
  * s'arrête avec un message. Utilisée par tous les modules, ce qui évite
- * de répéter le test "== NULL" après chaque malloc.
- */
+ * de répéter le test "== NULL" après chaque malloc. */
 void *allouer(size_t taille)
 {
     void *p = malloc(taille);
@@ -18,21 +16,15 @@ void *allouer(size_t taille)
     return p;
 }
 
-/*
- * Met une liste dans l'état "vide". À appeler avant toute utilisation.
- * l : la liste à initialiser.
- */
 void liste_initialiser(Liste *l)
 {
     l->tete = NULL;
     l->taille = 0;
 }
 
-/*
- * Crée un nouveau noeud contenant "donnee" (arrête le programme si la
+/* Crée un nouveau noeud contenant "donnee" (arrête le programme si la
  * mémoire manque).
- * Renvoie le noeud créé, dont le suivant vaut NULL.
- */
+ * Renvoie le noeud créé, dont le suivant vaut NULL. */
 static Noeud *liste_creer_noeud(void *donnee)
 {
     Noeud *n = allouer(sizeof(Noeud));
@@ -41,10 +33,6 @@ static Noeud *liste_creer_noeud(void *donnee)
     return n;
 }
 
-/*
- * Ajoute un élément au début de la liste.
- * l : la liste, donnee : l'élément à ajouter.
- */
 void liste_ajouter_tete(Liste *l, void *donnee)
 {
     Noeud *n = liste_creer_noeud(donnee);
@@ -53,10 +41,6 @@ void liste_ajouter_tete(Liste *l, void *donnee)
     l->taille++;
 }
 
-/*
- * Ajoute un élément à la fin de la liste (parcours jusqu'au dernier noeud).
- * l : la liste, donnee : l'élément à ajouter.
- */
 void liste_ajouter_fin(Liste *l, void *donnee)
 {
     Noeud *n = liste_creer_noeud(donnee);
@@ -74,9 +58,7 @@ void liste_ajouter_fin(Liste *l, void *donnee)
     l->taille++;
 }
 
-/*
- * Renvoie le premier élément sans le retirer (NULL si la liste est vide).
- */
+/* Renvoie le premier élément sans le retirer (NULL si la liste est vide). */
 void *liste_premier(const Liste *l)
 {
     if (l->tete == NULL) {
@@ -85,11 +67,9 @@ void *liste_premier(const Liste *l)
     return l->tete->donnee;
 }
 
-/*
- * Retire le premier élément de la liste.
+/* Retire le premier élément de la liste.
  * Renvoie l'élément retiré (NULL si la liste est vide).
- * Le noeud est libéré, mais pas l'élément : c'est à l'appelant de le faire.
- */
+ * Le noeud est libéré, mais pas l'élément : c'est à l'appelant de le faire. */
 void *liste_retirer_tete(Liste *l)
 {
     Noeud *ancien = l->tete;
@@ -105,11 +85,9 @@ void *liste_retirer_tete(Liste *l)
     return donnee;
 }
 
-/*
- * Retire de la liste le premier noeud qui contient exactement "donnee"
+/* Retire de la liste le premier noeud qui contient exactement "donnee"
  * (comparaison des pointeurs). L'élément lui-même n'est pas libéré.
- * Renvoie 1 si un élément a été retiré, 0 sinon.
- */
+ * Renvoie 1 si un élément a été retiré, 0 sinon. */
 int liste_retirer(Liste *l, void *donnee)
 {
     Noeud *precedent = NULL;
@@ -132,10 +110,6 @@ int liste_retirer(Liste *l, void *donnee)
     return 1;
 }
 
-/*
- * Recherche un élément (comparaison des pointeurs).
- * Renvoie 1 s'il est dans la liste, 0 sinon.
- */
 int liste_contient(const Liste *l, const void *donnee)
 {
     Noeud *courant = l->tete;
@@ -149,10 +123,8 @@ int liste_contient(const Liste *l, const void *donnee)
     return 0;
 }
 
-/*
- * Renvoie l'élément numéro "indice" (0 = le premier), ou NULL si
- * l'indice est en dehors de la liste.
- */
+/* Renvoie l'élément numéro "indice" (0 = le premier), ou NULL si
+ * l'indice est en dehors de la liste. */
 void *liste_element(const Liste *l, int indice)
 {
     Noeud *courant = l->tete;
@@ -171,28 +143,20 @@ void *liste_element(const Liste *l, int indice)
     return courant->donnee;
 }
 
-/*
- * Renvoie le nombre d'éléments de la liste.
- */
 int liste_taille(const Liste *l)
 {
     return l->taille;
 }
 
-/*
- * Renvoie 1 si la liste est vide, 0 sinon.
- */
 int liste_est_vide(const Liste *l)
 {
     return l->tete == NULL;
 }
 
-/*
- * Supprime tous les noeuds de la liste.
+/* Supprime tous les noeuds de la liste.
  * liberer_donnees : 1 pour faire aussi free() sur chaque élément
  * (uniquement si l'élément a été alloué par un simple malloc),
- * 0 pour ne libérer que les noeuds.
- */
+ * 0 pour ne libérer que les noeuds. */
 void liste_vider(Liste *l, int liberer_donnees)
 {
     void *donnee;

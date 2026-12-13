@@ -3,10 +3,8 @@
 
 #include "types.h"
 
-/*
- * Batterie des robots. Elle est stockée en DIXIÈMES de % (1000 = 100 %),
- * ce qui évite les erreurs d'arrondi des nombres à virgule.
- */
+/* Batterie des robots. Elle est stockée en DIXIÈMES de % (1000 = 100 %),
+ * ce qui évite les erreurs d'arrondi des nombres à virgule. */
 
 #define BATTERIE_PLEINE 1000
 

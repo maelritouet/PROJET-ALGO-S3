@@ -1,11 +1,9 @@
-/*
- * Générateur de scénarios (programme séparé).
- * Il écrit dans DOS/SIER les quatre fichiers d'un scénario valide :
+/* Générateur de scénarios (programme séparé).
+ * Il écrit dans le dossier DOSSIER les quatre fichiers d'un scénario valide :
  * carte.txt, produits.csv, robots.csv et commandes.csv.
  *
  * Paramètres : modifier les #define ci-dessous puis recompiler (make).
- * Le dossier doit exister : "make scenario" le crée puis lance le générateur.
- */
+ * Le dossier doit exister : "make scenario" le crée puis lance le générateur. */
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -22,17 +20,13 @@
 /* Écart moyen (en ticks) entre deux arrivées de commandes. */
 #define ECART_COMMANDES 25
 
-/*
- * Renvoie un entier au hasard entre min et max (inclus).
- */
+/* Renvoie un entier au hasard entre min et max (inclus). */
 static int hasard(int min, int max)
 {
     return min + rand() % (max - min + 1);
 }
 
-/*
- * Ouvre DOSSIER/nom en écriture. Arrête le programme en cas d'échec.
- */
+/* Ouvre DOSSIER/nom en écriture. Arrête le programme en cas d'échec. */
 static FILE *ouvrir(const char *nom)
 {
     char chemin[256];
@@ -47,13 +41,8 @@ static FILE *ouvrir(const char *nom)
     return f;
 }
 
-/* ------------------------------------------------------------------ */
-/*                               Carte                                 */
-/* ------------------------------------------------------------------ */
+/* ---------- Carte ---------- */
 
-/*
- * Alloue la carte (tableau 2D de caractères) remplie de murs.
- */
 static char **carte_creer(void)
 {
     char **carte = malloc(HAUTEUR * sizeof(char *));
@@ -76,11 +65,9 @@ static char **carte_creer(void)
     return carte;
 }
 
-/*
- * Dessine les couloirs, la colonne de retour, la dernière allée, puis
+/* Dessine les couloirs, la colonne de retour, la dernière allée, puis
  * l'intérieur : une colonne sur trois est une allée "v", les autres sont
- * des étagères.
- */
+ * des étagères. */
 static void carte_dessiner_circulation(char **carte)
 {
     int x, y;
@@ -100,10 +87,8 @@ static void carte_dessiner_circulation(char **carte)
     }
 }
 
-/*
- * Transforme en mur toute étagère qui ne touche pas exactement une
- * case "v" (règle imposée par le sujet).
- */
+/* Transforme en mur toute étagère qui ne touche pas exactement une
+ * case "v" (règle imposée par le sujet). */
 static void carte_corriger_etageres(char **carte)
 {
     int x, y, nb;
@@ -121,11 +106,9 @@ static void carte_corriger_etageres(char **carte)
     }
 }
 
-/*
- * Place les stations P sur le bord du bas (elles touchent le couloir bas)
+/* Place les stations P sur le bord du bas (elles touchent le couloir bas)
  * et les stations C sur le bord gauche (elles touchent la colonne de retour),
- * réparties régulièrement.
- */
+ * réparties régulièrement. */
 static void carte_placer_stations(char **carte)
 {
     int i;
@@ -140,9 +123,6 @@ static void carte_placer_stations(char **carte)
     }
 }
 
-/*
- * Écrit carte.txt.
- */
 static void carte_ecrire(char **carte)
 {
     FILE *f = ouvrir("carte.txt");
@@ -158,13 +138,9 @@ static void carte_ecrire(char **carte)
     fclose(f);
 }
 
-/* ------------------------------------------------------------------ */
-/*                              Produits                               */
-/* ------------------------------------------------------------------ */
+/* ---------- Produits ---------- */
 
-/*
- * Choisit une étagère au hasard et renvoie sa position dans *x, *y.
- */
+/* Choisit une étagère au hasard et renvoie sa position dans *x, *y. */
 static void choisir_etagere(char **carte, int *x, int *y)
 {
     do {
@@ -173,9 +149,7 @@ static void choisir_etagere(char **carte, int *x, int *y)
     } while (carte[*y][*x] != 'S');
 }
 
-/*
- * Écrit produits.csv : catégorie, poids et stock tirés au hasard.
- */
+/* Écrit produits.csv : catégorie, poids et stock tirés au hasard. */
 static void produits_ecrire(char **carte)
 {
     const char *objets[8] = {"Boite de vis", "Vase", "Chaise", "Lampe", "Carton", "Tapis", "Souris", "Etagere"};
@@ -205,15 +179,11 @@ static void produits_ecrire(char **carte)
     fclose(f);
 }
 
-/* ------------------------------------------------------------------ */
-/*                               Robots                                */
-/* ------------------------------------------------------------------ */
+/* ---------- Robots ---------- */
 
-/*
- * Écrit robots.csv : chaque robot sur une case de circulation libre.
+/* Écrit robots.csv : chaque robot sur une case de circulation libre.
  * La case est marquée 'R' dans la carte pendant le tirage, puis la flèche
- * est remise (la carte est déjà écrite).
- */
+ * est remise (la carte est déjà écrite). */
 static void robots_ecrire(char **carte)
 {
     const char *types[3] = {"LEGER", "STANDARD", "LOURD"};
@@ -235,14 +205,10 @@ static void robots_ecrire(char **carte)
     fclose(f);
 }
 
-/* ------------------------------------------------------------------ */
-/*                              Commandes                              */
-/* ------------------------------------------------------------------ */
+/* ---------- Commandes ---------- */
 
-/*
- * Écrit commandes.csv : ticks d'arrivée croissants, 1 à 4 lignes de
- * produits différents, 20 % d'express.
- */
+/* Écrit commandes.csv : ticks d'arrivée croissants, 1 à 4 lignes de
+ * produits différents, 20 % d'express. */
 static void commandes_ecrire(void)
 {
     FILE *f = ouvrir("commandes.csv");

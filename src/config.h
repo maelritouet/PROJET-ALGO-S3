@@ -1,10 +1,8 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
-/*
- * Tous les paramètres du programme. Aucun argument au lancement :
- * on modifie ce fichier puis on recompile (make).
- */
+/* Tous les paramètres du programme. Aucun argument au lancement :
+ * on modifie ce fichier puis on recompile (make). */
 
 /* ---------- Paramètres demandés par le sujet ---------- */
 

@@ -3,10 +3,8 @@
 
 #include "types.h"
 
-/*
- * Commandes : arrivée (acceptation ou refus selon le stock), priorités,
- * affectation à un robot, découpage en tournées, dépôts et fin.
- */
+/* Commandes : arrivée (acceptation ou refus selon le stock), priorités,
+ * affectation à un robot, découpage en tournées, dépôts et fin. */
 
 double commandes_charge_max(TYPE_ROBOT type);
 int commandes_robot_compatible(const Commande *c, const Robot *r);

@@ -3,9 +3,6 @@
 #include "liste_double.h"
 #include "liste.h"
 
-/*
- * Met une liste double dans l'état "vide".
- */
 void liste_double_initialiser(ListeDouble *l)
 {
     l->tete = NULL;
@@ -13,10 +10,6 @@ void liste_double_initialiser(ListeDouble *l)
     l->taille = 0;
 }
 
-/*
- * Crée un noeud isolé contenant "donnee" (arrête le programme si la
- * mémoire manque).
- */
 static NoeudDouble *liste_double_creer_noeud(void *donnee)
 {
     NoeudDouble *n = allouer(sizeof(NoeudDouble));
@@ -26,9 +19,6 @@ static NoeudDouble *liste_double_creer_noeud(void *donnee)
     return n;
 }
 
-/*
- * Ajoute un élément au début de la liste.
- */
 void liste_double_ajouter_tete(ListeDouble *l, void *donnee)
 {
     NoeudDouble *n = liste_double_creer_noeud(donnee);
@@ -43,9 +33,7 @@ void liste_double_ajouter_tete(ListeDouble *l, void *donnee)
     l->taille++;
 }
 
-/*
- * Ajoute un élément à la fin de la liste (en O(1) grâce au pointeur queue).
- */
+/* Ajoute un élément à la fin de la liste (en O(1) grâce au pointeur queue). */
 void liste_double_ajouter_fin(ListeDouble *l, void *donnee)
 {
     NoeudDouble *n = liste_double_creer_noeud(donnee);
@@ -60,9 +48,6 @@ void liste_double_ajouter_fin(ListeDouble *l, void *donnee)
     l->taille++;
 }
 
-/*
- * Retire le premier élément et le renvoie (NULL si vide).
- */
 void *liste_double_retirer_tete(ListeDouble *l)
 {
     NoeudDouble *ancien = l->tete;
@@ -83,9 +68,6 @@ void *liste_double_retirer_tete(ListeDouble *l)
     return donnee;
 }
 
-/*
- * Retire le dernier élément et le renvoie (NULL si vide).
- */
 void *liste_double_retirer_fin(ListeDouble *l)
 {
     NoeudDouble *ancien = l->queue;
@@ -106,26 +88,17 @@ void *liste_double_retirer_fin(ListeDouble *l)
     return donnee;
 }
 
-/*
- * Renvoie le nombre d'éléments.
- */
 int liste_double_taille(const ListeDouble *l)
 {
     return l->taille;
 }
 
-/*
- * Renvoie 1 si la liste est vide, 0 sinon.
- */
 int liste_double_est_vide(const ListeDouble *l)
 {
     return l->tete == NULL;
 }
 
-/*
- * Supprime tous les noeuds. Si liberer_donnees vaut 1, fait aussi
- * free() sur chaque élément.
- */
+/* Supprime tous les noeuds. Si liberer_donnees vaut 1, fait aussi free() sur chaque élément. */
 void liste_double_vider(ListeDouble *l, int liberer_donnees)
 {
     void *donnee;

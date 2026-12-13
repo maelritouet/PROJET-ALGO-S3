@@ -12,15 +12,11 @@
 #define TAILLE_CHEMIN 512
 #define MAX_CHAMPS 8
 
-/* ------------------------------------------------------------------ */
-/*                      Outils de lecture de texte                     */
-/* ------------------------------------------------------------------ */
+/* ---------- Outils de lecture de texte ---------- */
 
-/*
- * Lit une ligne du fichier et retire le saut de ligne final ("\n" ou "\r\n").
+/* Lit une ligne du fichier et retire le saut de ligne final ("\n" ou "\r\n").
  * Renvoie 1 si une ligne a été lue, 0 en fin de fichier,
- * -1 si la ligne est trop longue pour le tampon.
- */
+ * -1 si la ligne est trop longue pour le tampon. */
 static int lire_ligne(FILE *f, char *ligne, int taille)
 {
     int longueur;
@@ -39,14 +35,9 @@ static int lire_ligne(FILE *f, char *ligne, int taille)
     return 1;
 }
 
-/*
- * Renvoie 1 si la ligne ne contient que des espaces (ou rien).
- */
 static int ligne_est_vide(const char *ligne)
 {
-    int i;
-
-    for (i = 0; ligne[i] != '\0'; i++) {
+    for (int i = 0; ligne[i] != '\0'; i++) {
         if (ligne[i] != ' ' && ligne[i] != '\t') {
             return 0;
         }
@@ -54,12 +45,10 @@ static int ligne_est_vide(const char *ligne)
     return 1;
 }
 
-/*
- * Découpe "ligne" en champs séparés par "sep" (la ligne est modifiée :
+/* Découpe "ligne" en champs séparés par "sep" (la ligne est modifiée :
  * chaque séparateur est remplacé par '\0').
  * champs : reçoit au plus "max" pointeurs vers le début des champs.
- * Renvoie le nombre total de champs trouvés (même s'il dépasse max).
- */
+ * Renvoie le nombre total de champs trouvés (même s'il dépasse max). */
 static int decouper(char *ligne, char sep, char *champs[], int max)
 {
     int nb = 0;
@@ -80,10 +69,7 @@ static int decouper(char *ligne, char sep, char *champs[], int max)
     }
 }
 
-/*
- * Convertit un texte en entier. Renvoie 1 si tout le texte est un entier
- * valide, 0 sinon.
- */
+/* Convertit un texte en entier. Renvoie 1 si tout le texte est un entier valide, 0 sinon. */
 static int lire_entier(const char *texte, int *valeur)
 {
     char *fin;
@@ -100,10 +86,8 @@ static int lire_entier(const char *texte, int *valeur)
     return 1;
 }
 
-/*
- * Convertit un texte en nombre réel (séparateur décimal '.').
- * Renvoie 1 si tout le texte est un nombre valide, 0 sinon.
- */
+/* Convertit un texte en nombre réel (séparateur décimal '.').
+ * Renvoie 1 si tout le texte est un nombre valide, 0 sinon. */
 static int lire_reel(const char *texte, double *valeur)
 {
     char *fin;
@@ -115,21 +99,17 @@ static int lire_reel(const char *texte, double *valeur)
     return *fin == '\0';
 }
 
-/*
- * Copie un texte dans un tableau de "taille" caractères, en le tronquant
- * si nécessaire (le résultat est toujours terminé par '\0').
- */
+/* Copie un texte dans un tableau de "taille" caractères, en le tronquant
+ * si nécessaire (le résultat est toujours terminé par '\0'). */
 static void copier_texte(char *destination, const char *source, int taille)
 {
     strncpy(destination, source, taille - 1);
     destination[taille - 1] = '\0';
 }
 
-/*
- * Ouvre le fichier "nom" du dossier et construit son chemin complet dans
+/* Ouvre le fichier "nom" du dossier et construit son chemin complet dans
  * "chemin". Écrit un message si l'ouverture échoue.
- * Renvoie le fichier ouvert ou NULL.
- */
+ * Renvoie le fichier ouvert ou NULL. */
 static FILE *ouvrir(const char *dossier, const char *nom, char *chemin)
 {
     FILE *f;
@@ -142,28 +122,20 @@ static FILE *ouvrir(const char *dossier, const char *nom, char *chemin)
     return f;
 }
 
-/* ------------------------------------------------------------------ */
-/*                        Initialisation                               */
-/* ------------------------------------------------------------------ */
+/* ---------- Initialisation ---------- */
 
-/*
- * Met l'entrepôt dans un état vide et cohérent (toutes les listes vides,
- * aucun tableau alloué). À appeler avant la lecture.
- */
+/* Met l'entrepôt dans un état vide et cohérent (toutes les listes vides,
+ * aucun tableau alloué). À appeler avant la lecture. */
 void entrepot_initialiser(Entrepot *e)
 {
     memset(e, 0, sizeof(Entrepot));   /* toutes les listes vides, tous les pointeurs à NULL, tous les compteurs à 0 */
     e->delai_ms = VITESSE_MS;
 }
 
-/* ------------------------------------------------------------------ */
-/*                              carte.txt                              */
-/* ------------------------------------------------------------------ */
+/* ---------- carte.txt ---------- */
 
-/*
- * Lit la première ligne de carte.txt (largeur et hauteur) et alloue la carte.
- * Renvoie 1 si c'est correct, 0 sinon.
- */
+/* Lit la première ligne de carte.txt (largeur et hauteur) et alloue la carte.
+ * Renvoie 1 si c'est correct, 0 sinon. */
 static int lecture_dimensions(Entrepot *e, FILE *f, const char *chemin)
 {
     char ligne[TAILLE_LIGNE];
@@ -187,14 +159,11 @@ static int lecture_dimensions(Entrepot *e, FILE *f, const char *chemin)
     return 1;
 }
 
-/*
- * Lit la rangée y de la carte (ligne y + 2 du fichier).
- * Renvoie 1 si elle est correcte, 0 sinon.
- */
+/* Lit la rangée y de la carte (ligne y + 2 du fichier). Renvoie 1 si elle est correcte, 0 sinon. */
 static int lecture_rangee(Entrepot *e, FILE *f, const char *chemin, int y)
 {
     char ligne[TAILLE_LIGNE];
-    int x, longueur, resultat;
+    int longueur, resultat;
 
     resultat = lire_ligne(f, ligne, TAILLE_LIGNE);
     if (resultat == 0) {
@@ -208,7 +177,7 @@ static int lecture_rangee(Entrepot *e, FILE *f, const char *chemin, int y)
                 chemin, y + 2, longueur, e->largeur);
         return 0;
     }
-    for (x = 0; x < e->largeur; x++) {
+    for (int x = 0; x < e->largeur; x++) {
         if (!carte_type_depuis_caractere(ligne[x], &e->carte[y][x])) {
             fprintf(stderr, "%s:%d: symbole inconnu '%c' en (%d,%d)\n", chemin, y + 2, ligne[x], x, y);
             return 0;
@@ -217,10 +186,8 @@ static int lecture_rangee(Entrepot *e, FILE *f, const char *chemin, int y)
     return 1;
 }
 
-/*
- * Lit carte.txt, vérifie son organisation et crée les stations.
- * Renvoie 1 si la carte est valide, 0 sinon.
- */
+/* Lit carte.txt, vérifie son organisation et crée les stations.
+ * Renvoie 1 si la carte est valide, 0 sinon. */
 static int lecture_carte(Entrepot *e, const char *dossier)
 {
     char chemin[TAILLE_CHEMIN];
@@ -254,19 +221,13 @@ static int lecture_carte(Entrepot *e, const char *dossier)
     return ok;
 }
 
-/* ------------------------------------------------------------------ */
-/*                            produits.csv                             */
-/* ------------------------------------------------------------------ */
+/* ---------- produits.csv ---------- */
 
-/*
- * Renvoie le produit de référence "reference", ou NULL s'il n'existe pas.
- * (Recherche par référence dans la liste simple du catalogue.)
- */
+/* Renvoie le produit de référence "reference", ou NULL s'il n'existe pas.
+ * (Recherche par référence dans la liste simple du catalogue.) */
 Produit *lecture_chercher_produit(const Entrepot *e, const char *reference)
 {
-    Noeud *n;
-
-    for (n = e->produits.tete; n != NULL; n = n->suivant) {
+    for (Noeud *n = e->produits.tete; n != NULL; n = n->suivant) {
         Produit *p = n->donnee;
         if (strcmp(p->reference, reference) == 0) {
             return p;
@@ -275,9 +236,6 @@ Produit *lecture_chercher_produit(const Entrepot *e, const char *reference)
     return NULL;
 }
 
-/*
- * Convertit un texte en catégorie de produit. Renvoie 1 si valide.
- */
 static int lire_categorie(const char *texte, CATEGORIE_PRODUIT *categorie)
 {
     if (strcmp(texte, "STANDARD") == 0) {
@@ -292,11 +250,9 @@ static int lire_categorie(const char *texte, CATEGORIE_PRODUIT *categorie)
     return 1;
 }
 
-/*
- * Analyse une ligne de produits.csv déjà découpée en 7 champs et ajoute
+/* Analyse une ligne de produits.csv déjà découpée en 7 champs et ajoute
  * le produit au catalogue.
- * Renvoie 1 si la ligne est correcte, 0 sinon (message écrit).
- */
+ * Renvoie 1 si la ligne est correcte, 0 sinon (message écrit). */
 static int lecture_un_produit(Entrepot *e, char *champs[], const char *chemin, int num)
 {
     Produit *p = allouer(sizeof(Produit));
@@ -328,13 +284,8 @@ static int lecture_un_produit(Entrepot *e, char *champs[], const char *chemin, i
     return 0;
 }
 
-/* ------------------------------------------------------------------ */
-/*                             robots.csv                              */
-/* ------------------------------------------------------------------ */
+/* ---------- robots.csv ---------- */
 
-/*
- * Convertit un texte en type de robot. Renvoie 1 si valide.
- */
 static int lire_type_robot(const char *texte, TYPE_ROBOT *type)
 {
     if (strcmp(texte, "LEGER") == 0) {
@@ -349,10 +300,8 @@ static int lire_type_robot(const char *texte, TYPE_ROBOT *type)
     return 1;
 }
 
-/*
- * Alloue un robot et initialise tous ses champs (sauf id, type,
- * position et batterie, remplis par l'appelant).
- */
+/* Alloue un robot et initialise tous ses champs (sauf id, type,
+ * position et batterie, remplis par l'appelant). */
 static Robot *robot_creer(void)
 {
     Robot *r = allouer(sizeof(Robot));
@@ -362,10 +311,8 @@ static Robot *robot_creer(void)
     return r;
 }
 
-/*
- * Analyse une ligne de robots.csv (5 champs) et ajoute le robot.
- * Renvoie 1 si la ligne est correcte, 0 sinon.
- */
+/* Analyse une ligne de robots.csv (5 champs) et ajoute le robot.
+ * Renvoie 1 si la ligne est correcte, 0 sinon. */
 static int lecture_un_robot(Entrepot *e, char *champs[], const char *chemin, int num)
 {
     Robot *r = robot_creer();
@@ -397,24 +344,17 @@ static int lecture_un_robot(Entrepot *e, char *champs[], const char *chemin, int
     return 0;
 }
 
-/* ------------------------------------------------------------------ */
-/*                            commandes.csv                            */
-/* ------------------------------------------------------------------ */
+/* ---------- commandes.csv ---------- */
 
-/*
- * Libère une commande et ses lignes.
- */
 static void commande_liberer(Commande *c)
 {
     liste_vider(&c->lignes, 1);
     free(c);
 }
 
-/*
- * Analyse le champ "lignes" (ex. "P0001x4|P0002x1") et remplit la liste
+/* Analyse le champ "lignes" (ex. "P0001x4|P0002x1") et remplit la liste
  * des lignes de la commande. Le texte est modifié.
- * Renvoie 1 si tout est correct, 0 sinon (message écrit).
- */
+ * Renvoie 1 si tout est correct, 0 sinon (message écrit). */
 static int lecture_lignes(Entrepot *e, Commande *c, char *texte, const char *chemin, int num)
 {
     char *morceau = texte;
@@ -454,9 +394,6 @@ static int lecture_lignes(Entrepot *e, Commande *c, char *texte, const char *che
     return 1;
 }
 
-/*
- * Alloue une commande vide.
- */
 static Commande *commande_creer(void)
 {
     Commande *c = allouer(sizeof(Commande));
@@ -468,11 +405,9 @@ static Commande *commande_creer(void)
     return c;
 }
 
-/*
- * Analyse une ligne de commandes.csv (5 champs) et ajoute la commande
+/* Analyse une ligne de commandes.csv (5 champs) et ajoute la commande
  * à la liste de toutes les commandes et à la liste triée "à venir".
- * Renvoie 1 si la ligne est correcte, 0 sinon.
- */
+ * Renvoie 1 si la ligne est correcte, 0 sinon. */
 static int lecture_une_commande(Entrepot *e, char *champs[], const char *chemin, int num)
 {
     Commande *c = commande_creer();
@@ -498,16 +433,12 @@ static int lecture_une_commande(Entrepot *e, char *champs[], const char *chemin,
     return 0;
 }
 
-/* ------------------------------------------------------------------ */
-/*                    Lecture générique d'un CSV                       */
-/* ------------------------------------------------------------------ */
+/* ---------- Lecture générique d'un CSV ---------- */
 
-/*
- * Lit un fichier CSV ligne par ligne (en sautant l'en-tête et les lignes
+/* Lit un fichier CSV ligne par ligne (en sautant l'en-tête et les lignes
  * vides) et appelle la fonction de lecture adaptée à chaque ligne.
  * type : 0 = produits (7 champs), 1 = robots (5 champs), 2 = commandes (5 champs).
- * Renvoie 1 si tout le fichier est correct, 0 sinon.
- */
+ * Renvoie 1 si tout le fichier est correct, 0 sinon. */
 static int lecture_csv(Entrepot *e, const char *dossier, const char *nom, int type)
 {
     char chemin[TAILLE_CHEMIN];
@@ -549,17 +480,13 @@ static int lecture_csv(Entrepot *e, const char *dossier, const char *nom, int ty
     return ok;
 }
 
-/* ------------------------------------------------------------------ */
-/*                       Lecture du scénario                           */
-/* ------------------------------------------------------------------ */
+/* ---------- Lecture du scénario ---------- */
 
-/*
- * Initialise l'entrepôt puis lit les quatre fichiers du dossier
+/* Initialise l'entrepôt puis lit les quatre fichiers du dossier
  * (carte, produits, robots, commandes, dans cet ordre car chacun a besoin
  * des précédents).
  * Renvoie 1 si le scénario est valide, 0 sinon. Dans tous les cas,
- * simulation_liberer() doit être appelée ensuite pour tout libérer.
- */
+ * simulation_liberer() doit être appelée ensuite pour tout libérer. */
 int lecture_scenario(Entrepot *e, const char *dossier)
 {
     entrepot_initialiser(e);

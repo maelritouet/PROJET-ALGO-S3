@@ -1,11 +1,9 @@
 #ifndef PILE_H
 #define PILE_H
 
-/*
- * Pile générique (dernier entré, premier sorti).
+/* Pile générique (dernier entré, premier sorti).
  * Utilisée pour le bac d'un robot : le dernier produit pris est au-dessus,
- * et c'est le premier déchargé à la station.
- */
+ * et c'est le premier déchargé à la station. */
 
 typedef struct NoeudPile {
     void *donnee;
