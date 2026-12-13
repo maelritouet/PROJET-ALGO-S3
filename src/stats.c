@@ -82,12 +82,37 @@ static void stats_afficher_robots_en_mission(const Entrepot *e)
 }
 
 /*
+ * Cherche la case où les robots ont le plus attendu (carte des bouchons,
+ * niveau 3). Si "ou" n'est pas NULL, il reçoit sa position.
+ * Renvoie le nombre d'attentes sur cette case (0 s'il n'y a eu aucun bouchon).
+ */
+int stats_case_plus_embouteillee(const Entrepot *e, Position *ou)
+{
+    int x, y, max = 0;
+
+    for (y = 0; y < e->hauteur; y++) {
+        for (x = 0; x < e->largeur; x++) {
+            if (e->attentes[y][x] > max) {
+                max = e->attentes[y][x];
+                if (ou != NULL) {
+                    ou->x = x;
+                    ou->y = y;
+                }
+            }
+        }
+    }
+    return max;
+}
+
+/*
  * Affiche le rapport de fin. La dernière ligne est toujours la ligne SCORE
  * au format imposé par le sujet.
  */
 void stats_afficher_rapport(const Entrepot *e)
 {
     Bilan b;
+    Position bouchon;
+    int max;
 
     stats_calculer(e, &b);
     printf("\n===== Rapport de simulation =====\n");
@@ -105,6 +130,10 @@ void stats_afficher_rapport(const Entrepot *e)
     printf("Distance totale         : %ld cases\n", b.distance_totale);
     printf("Erreurs du verificateur : %d\n", e->stats.erreurs);
     printf("Robots en panne         : %d\n", b.pannes);
+    max = stats_case_plus_embouteillee(e, &bouchon);
+    if (max > 0) {
+        printf("Plus gros bouchon       : case (%d,%d), %d ticks d'attente\n", bouchon.x, bouchon.y, max);
+    }
     printf("SCORE;%d;terminees=%d;en_retard=%d;refusees=%d;erreurs=%d;pannes=%d;ticks=%d\n",
            b.score, b.terminees, b.en_retard, b.refusees, e->stats.erreurs, b.pannes, e->tick);
 }
@@ -127,14 +156,9 @@ void stats_evenement(Entrepot *e, const char *texte)
  */
 const char *stats_nom_etat_robot(ETAT_ROBOT etat)
 {
-    switch (etat) {
-    case LIBRE: return "LIBRE";
-    case EN_MISSION: return "EN_MISSION";
-    case EN_ATTENTE: return "EN_ATTENTE";
-    case EN_CHARGE: return "EN_CHARGE";
-    case EN_PANNE: return "EN_PANNE";
-    }
-    return "?";
+    const char *noms[] = {"LIBRE", "EN_MISSION", "EN_ATTENTE", "EN_CHARGE", "EN_PANNE"};
+
+    return noms[etat];   /* même ordre que l'énuméré ETAT_ROBOT */
 }
 
 /*
@@ -142,10 +166,7 @@ const char *stats_nom_etat_robot(ETAT_ROBOT etat)
  */
 const char *stats_nom_type_robot(TYPE_ROBOT type)
 {
-    switch (type) {
-    case ROBOT_LEGER: return "LEGER";
-    case ROBOT_STANDARD: return "STANDARD";
-    case ROBOT_LOURD: return "LOURD";
-    }
-    return "?";
+    const char *noms[] = {"LEGER", "STANDARD", "LOURD"};
+
+    return noms[type];   /* même ordre que l'énuméré TYPE_ROBOT */
 }

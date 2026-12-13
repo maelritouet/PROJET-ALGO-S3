@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "pile.h"
+#include "liste.h"
 
 /*
  * Met une pile dans l'état "vide".
@@ -16,11 +17,7 @@ void pile_initialiser(Pile *p)
  */
 void pile_empiler(Pile *p, void *donnee)
 {
-    NoeudPile *n = malloc(sizeof(NoeudPile));
-    if (n == NULL) {
-        fprintf(stderr, "Erreur : memoire insuffisante (pile)\n");
-        exit(EXIT_FAILURE);
-    }
+    NoeudPile *n = allouer(sizeof(NoeudPile));
     n->donnee = donnee;
     n->dessous = p->sommet;
     p->sommet = n;

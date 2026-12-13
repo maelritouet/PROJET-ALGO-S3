@@ -140,17 +140,13 @@ Points d'interface à surveiller :
 
 ---
 
-## 6. Planning
+## 6. Niveaux réalisés
 
-| Date | Objectif |
-|---|---|
-| **23/11** (point d'étape 1) | Architecture et répartition validées, `types.h` + `.h` des structures |
-| **30/11** | Structures de données testées, lecture des fichiers, affichage de la grille, un robot qui suit les flèches |
-| **07/12** (point d'étape 2) | Niveau 1 complet, premier jet du document d'architecture |
-| **13/12, 23h59** | Rendu : code, Makefile, README, architecture (PDF), IA.md, générateur, scénarios |
-| **14/12** | Soutenance |
+- **Niveau 1** : complet (lecture et validation, affichage, règle de base, missions simples, règles de circulation, commandes interactives, statistiques).
+- **Niveau 2** : complet (tournées, raccourcis, batterie, affectation, historique, blocage, mode sans affichage, générateur, performance).
+- **Niveau 3** : affectation au robot qui terminera la commande le plus tôt (`AFFECTATION_RAPIDE`), carte des bouchons (touche `e`, et case du plus gros bouchon dans le rapport).
 
-Avant la soutenance, chacun relit le code des autres au moins une fois : n'importe qui peut être tiré au sort pour la modification en direct.
+Les résultats mesurés (effet des raccourcis, des tournées et de l'affectation) sont dans le document d'architecture.
 
 ---
 
@@ -179,6 +175,7 @@ Aucun argument au lancement : on modifie `src/config.h` puis on refait `make`.
 | `VITESSE_MS` | délai entre deux ticks en mode continu (ms) | `100` |
 | `RACCOURCIS` | 1 = plus court chemin par n'importe quelle allée (niveau 2), 0 = règle de base | `1` |
 | `TOURNEES` | 1 = plusieurs lignes par trajet (niveau 2), 0 = une ligne par trajet | `1` |
+| `AFFECTATION_RAPIDE` | 1 = robot qui terminera la commande le plus tôt (niveau 3), 0 = robot le plus proche du premier arrêt (niveau 2) | `1` |
 | `TICKS_CONTINU` | ticks enchaînés par la commande `c` | `50` |
 | `SEUIL_RECHARGE_LIBRE` | un robot sans commande sous ce seuil (%) va se recharger | `50` |
 
@@ -213,6 +210,7 @@ La bibliothèque standard ne permet pas de lire une touche sans appuyer sur Entr
 | `o <id>` | détail d'une commande, ex. `o C0001` : priorité, échéance, état, station, robot, lignes (demandé / déposé) |
 | `b` | recule d'un tick dans l'historique (300 derniers ticks) |
 | `a` | avance d'un tick dans l'historique ; arrivé au présent, retour à l'affichage normal |
+| `e` | affiche / masque la carte des bouchons : les flèches sont colorées selon le nombre de ticks d'attente sur la case (jaune clair, jaune foncé, rouge) |
 | `q` | quitte (le rapport et la ligne SCORE sont quand même affichés) |
 
-Lecture de l'écran : chaque case fait 2 caractères. Un robot est affiché par son numéro (`01` = premier robot du fichier), sur un fond coloré selon son état : blanc = libre, vert = en mission, jaune = dans une file d'attente, cyan = en charge, rouge = en panne. `[]` = étagère, `##` = mur, `P1`/`C1` = stations. Sous la carte : chaque station avec le robot présent et sa file d'attente, puis une ligne par robot, puis le dernier événement.
+Lecture de l'écran : chaque case fait 2 caractères. Un robot est affiché par son numéro (`01` = premier robot du fichier), sur un fond coloré selon son état : blanc = libre, vert = en mission, jaune = dans une file d'attente, cyan = en charge, rouge = en panne. `[]` = étagère, briques grises = mur, `P1`/`C1` = stations. Sous la carte : chaque station avec le robot présent et sa file d'attente, puis une ligne par robot, puis le dernier événement.

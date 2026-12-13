@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "liste_double.h"
+#include "liste.h"
 
 /*
  * Met une liste double dans l'état "vide".
@@ -18,11 +19,7 @@ void liste_double_initialiser(ListeDouble *l)
  */
 static NoeudDouble *liste_double_creer_noeud(void *donnee)
 {
-    NoeudDouble *n = malloc(sizeof(NoeudDouble));
-    if (n == NULL) {
-        fprintf(stderr, "Erreur : memoire insuffisante (liste double)\n");
-        exit(EXIT_FAILURE);
-    }
+    NoeudDouble *n = allouer(sizeof(NoeudDouble));
     n->donnee = donnee;
     n->precedent = NULL;
     n->suivant = NULL;

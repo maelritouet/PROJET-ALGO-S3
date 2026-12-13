@@ -51,7 +51,7 @@ Conseils pour la modification en direct :
 **Pièges.**
 - `liste_vider(l, 1)` fait `free` sur chaque donnée : uniquement si la donnée vient d'un simple `malloc` et que la liste en est **propriétaire**. Exemple : `e->commandes_terminees` ne fait que pointer vers des commandes possédées par `e->commandes`, donc on la vide avec `0`.
 - Dans `file_retirer`, si l'on retire le dernier élément, il faut remettre `queue` à jour (le test `ordre FIFO apres retrait` le vérifie).
-- Chaque `malloc` est vérifié : en cas d'échec, on affiche un message et on quitte.
+- Tous les modules allouent avec `allouer(taille)` (dans `liste.c`) : c'est un `malloc` qui affiche un message et quitte si la mémoire manque. On n'a donc pas à tester `NULL` après chaque allocation.
 
 **Modifications possibles.**
 - *Ajouter `liste_inserer_position(l, i, donnee)`* : parcourir `i - 1` noeuds comme dans `liste_element`, puis brancher le nouveau noeud (penser au cas `i == 0`).
@@ -62,9 +62,10 @@ Conseils pour la modification en direct :
 
 ## `carte`
 
-**Rôle.** Le tableau 2D dynamique (`carte_allouer` : un `malloc` pour le tableau de lignes, puis un `malloc` par ligne), les fonctions d'accès et la vérification de l'organisation imposée par le sujet.
+**Rôle.** Le tableau 2D dynamique (`carte_allouer` : une allocation pour le tableau de lignes, puis une par ligne ; même chose pour `e->attentes`, le compteur de la carte des bouchons), les fonctions d'accès et la vérification de l'organisation imposée par le sujet.
 
 **Fonctions principales.**
+- `carte_type_depuis_caractere` / `carte_caractere` : conversion caractère ↔ `TYPE_CASE` avec la chaîne `SYMBOLES = "#S^v<>PC"`, écrite dans l'ordre de l'énuméré (`SYMBOLES[MUR] == '#'`, etc.). `strchr` cherche le caractère dans la chaîne ; sa position est la valeur de l'énuméré.
 - `carte_case_suivante(e, p)` : la case vers laquelle pointe la flèche de `p`.
 - `carte_case_prelevement(e, etagere, &p)` : la case `v` à gauche ou à droite d'une étagère. Elle renvoie le **nombre** trouvé (1 si la carte est valide).
 - `carte_case_acces(e, station, &p)` : la case voisine située sur la colonne de retour (`x == 1`) ou le couloir bas (`y == hauteur - 2`).
@@ -74,7 +75,7 @@ Conseils pour la modification en direct :
 **Pièges.** La rangée `y` est écrite à la ligne `y + 2` du fichier (la ligne 1 contient les dimensions) : c'est le numéro utilisé dans les messages d'erreur. `carte_type_impose` dit quel symbole est obligatoire pour chaque case des couloirs.
 
 **Modifications possibles.**
-- *Nouveau symbole* (par exemple `X` = zone interdite) : ajouter la valeur à `TYPE_CASE` (`types.h`), puis un `case` dans `carte_type_depuis_caractere`, `carte_caractere` et `afficher_case` (`affichage.c`).
+- *Nouveau symbole* (par exemple `X` = zone interdite) : ajouter la valeur à la fin de `TYPE_CASE` (`types.h`), ajouter `X` à la fin de `SYMBOLES`, puis un `case` dans `afficher_case` (`affichage.c`).
 - *Accepter des stations sur le bord droit* : modifier `carte_est_case_acces` (et `est_case_acces` dans `verificateur.c`).
 
 ---
@@ -126,7 +127,7 @@ Conseils pour la modification en direct :
 **Fonctions principales.**
 - `commandes_gerer_arrivees` : tant que la première commande « à venir » a `tick_arrivee <= tick`, on la retire de la liste triée. Si `stock - stock_reserve` est insuffisant (`stock_suffisant`), elle est **refusée** ; sinon on **réserve** le stock (`reserver_stock`) et on la met dans `express_en_attente` (liste triée par échéance) ou `standard_en_attente` (file).
 - `commandes_affecter` : les express d'abord. Pour la file standard, chaque commande est défilée une fois : si aucun robot ne peut la prendre, elle est ré-enfilée (l'ordre est conservé après un tour complet). Une commande impossible pour l'instant ne bloque donc pas les autres.
-- `choisir_robot` : le robot libre et compatible (`commandes_robot_compatible` : poids unitaire ≤ charge max ; volumineux ⇒ lourd) le plus proche du premier arrêt (`distance_premier_arret`).
+- `choisir_robot` : parmi les robots libres et compatibles (`commandes_robot_compatible` : poids unitaire ≤ charge max ; volumineux ⇒ lourd), celui qui a le plus petit « coût ». Avec `AFFECTATION_RAPIDE 1` (niveau 3), le coût est `temps_estime` : `(trajet jusqu'au premier arrêt + tournées × boucle arrêt→station) × (2 si lourd, sinon 1) + 2 × unités + recharge manquante`. Avec `AFFECTATION_RAPIDE 0` (niveau 2), c'est la distance jusqu'au premier arrêt (`distance_premier_arret`).
 - `commandes_planifier_tournee` = `planifier_non_fragiles` (on remplit en poids, une ligne trop lourde est découpée) + `planifier_un_fragile` (une unité, seulement si elle est le dernier arrêt).
 - `rang_de_passage` : clé de tri des arrêts. On regroupe par allée (distance jusqu'au haut de l'allée × hauteur), puis on trie de haut en bas (`+ y`).
 - `commandes_deposer` / `terminer` : une unité déposée ; quand tout est déposé, la commande est `TERMINEE` ou `EN_RETARD` (`tick > echeance`).
@@ -135,7 +136,8 @@ Conseils pour la modification en direct :
 
 **Modifications possibles.**
 - *Une express de plus de 3 lignes passe en standard* : dans `commandes_gerer_arrivees`, tester `liste_taille(&c->lignes) > 3` avant le `if (c->priorite == ...)`.
-- *Choisir le robot qui a le plus de batterie* au lieu du plus proche : dans `choisir_robot`, comparer `r->batterie` au lieu de `d`.
+- *Choisir le robot qui a le plus de batterie* : dans `choisir_robot`, prendre `cout = -r->batterie`.
+- *Pénaliser davantage les robots lourds* : dans `temps_estime`, remplacer `2` par `3` dans `ticks_par_case`.
 - *Autoriser 2 unités fragiles par tournée* : dans `planifier_un_fragile`, remplacer le `1` de `ajouter_arret(r, l, 1, rang)` par le nombre voulu (borné par le reste de la ligne).
 
 ---
@@ -188,7 +190,7 @@ Conseils pour la modification en direct :
 - `robot_agir` : action sur place (`robot_agir_en_station`, `robot_prendre`) ou calcul de l'intention (`robot_calculer_intention`), puis contrôle de batterie sur la case visée.
 - `robot_aller_vers_station` : la règle des files (prendre place une case avant ; premier et station occupée → attendre ; sur la case d'accès sans que ce soit son tour → quitter la file et refaire un tour).
 - `robot_vouloir_aller` : enregistre l'intention ; un robot lourd n'avance que si `tick - dernier_tick_mouvement >= 2`.
-- `resoudre_conflits` : (1) case occupée au début du tick → pas de mouvement ; (2) même case visée → `passe_avant` (couloir 0 < allée 1 < station 2, puis plus petit `id`).
+- `resoudre_conflits` : (1) case occupée au début du tick → pas de mouvement ; (2) même case visée → `passe_avant` (couloir 0 < allée 1 < station 2, puis plus petit `id`). Chaque robot qui doit attendre passe par `robot_attendre`, qui ajoute 1 à `e->attentes[y][x]` : c'est la carte des bouchons (niveau 3).
 - `deplacer_robot` : sortie et entrée de station, retrait de la tête du trajet, batterie, distance, panne éventuelle.
 
 **Pièges.** On ne change aucune position avant d'avoir résolu **tous** les conflits : c'est ce qui garantit « libre au début du tick ». Les robots sont toujours parcourus dans l'ordre du fichier (déterminisme).
@@ -229,19 +231,21 @@ Conseils pour la modification en direct :
 - *Distance moyenne par robot* : `b.distance_totale / e->nb_robots` dans le rapport.
 - *Changer le barème* : les `#define POINTS_...` en haut de `stats.c`.
 
+`stats_case_plus_embouteillee(e, &position)` parcourt `e->attentes` et renvoie le maximum (niveau 3) : utilisée par le rapport (ligne « Plus gros bouchon ») et par l'affichage (pour les 3 niveaux de couleur).
+
 ---
 
 ## `historique`
 
 **Rôle.** Garder les `TAILLE_HISTORIQUE` (300) derniers ticks dans une liste doublement chaînée.
 
-**Fonctions principales.** `historique_photographier` alloue un `InstantHistorique` (deux tableaux de `nb_robots` cases : positions et états). `historique_enregistrer` ajoute en fin et supprime la tête au-delà de 300. `historique_vider` libère tout.
+**Fonctions principales.** `prendre_photo` alloue un `InstantHistorique` (deux tableaux de `nb_robots` cases : positions et états). `historique_enregistrer` ajoute en fin et supprime la tête au-delà de 300. `historique_vider` libère tout.
 
-**Pièges.** Chaque photo contient deux tableaux alloués : on ne peut pas utiliser `liste_double_vider(l, 1)`, car un simple `free` laisserait fuir les tableaux. D'où `historique_liberer_instant`.
+**Pièges.** Chaque photo contient deux tableaux alloués : on ne peut pas utiliser `liste_double_vider(l, 1)`, car un simple `free` laisserait fuir les tableaux. D'où `liberer_photo`.
 
 **Modifications possibles.**
 - *Garder 1000 ticks* : `TAILLE_HISTORIQUE`.
-- *Mémoriser aussi la batterie* : ajouter un tableau `int *batteries` dans `InstantHistorique`, l'allouer et le remplir dans `historique_photographier`, le libérer dans `historique_liberer_instant`.
+- *Mémoriser aussi la batterie* : ajouter un tableau `int *batteries` dans `InstantHistorique`, l'allouer et le remplir dans `prendre_photo`, le libérer dans `liberer_photo`.
 
 ---
 
@@ -252,11 +256,13 @@ Conseils pour la modification en direct :
 **Fonctions principales.**
 - `affichage_ecran(e, instant, en_historique)` : la grille dessinée à partir d'une **photo de l'historique**, ce qui permet de revoir le passé avec le même code. Chaque case fait 2 caractères ; un robot est affiché par son numéro, sur un fond qui dépend de son état (`couleur_robot`).
 - `affichage_robot` / `affichage_commande` : détails pour `r <id>` et `o <id>`.
-- `interaction_avant_tick` : en mode continu, affiche, attend (`attendre_ms` avec `clock()`) et passe ; sinon affiche l'invite et traite les saisies (`traiter_saisie`, un `switch` sur la première lettre) jusqu'à Entrée, `c` ou `q`.
-- `reculer` / `avancer` : déplacent `e->curseur_historique` dans la liste double (`precedent` / `suivant`).
+- `interaction_avant_tick` : en mode continu, affiche, attend (`attendre_ms` avec `clock()`) et passe ; sinon affiche l'invite et traite les saisies (un `switch` sur la première lettre lue par `sscanf(ligne, " %c %31s", ...)`) jusqu'à Entrée, `c` ou `q`.
+- `reculer` / `avancer` : déplacent `e->curseur_historique` dans la liste double (`precedent` / `suivant`). Piège : `suivant` peut valoir `NULL` quand l'historique ne contient qu'une photo (tick 0) ; `avancer` revient alors au présent.
+- Murs : `afficher_brique` dessine des briques grises (le rouge est réservé aux robots en panne).
+- Carte des bouchons (niveau 3) : la touche `e` inverse `e->afficher_bouchons`. `couleur_fleche` colore alors chaque flèche selon `e->attentes[y][x]` comparé au maximum : jusqu'au tiers = jaune clair, jusqu'aux deux tiers = jaune foncé, au-delà = rouge.
 
 **Modifications possibles.**
-- *Nouvelle commande `s` qui affiche le stock d'un produit* : ajouter un `case 's':` dans `traiter_saisie`. Utiliser `lecture_chercher_produit(e, argument)` et afficher `p->stock` et `p->stock_reserve` (ajouter `#include "lecture.h"`).
+- *Nouvelle commande `s` qui affiche le stock d'un produit* : ajouter un `case 's':` dans le `switch` de `interaction_avant_tick`. Utiliser `lecture_chercher_produit(e, argument)` et afficher `p->stock` et `p->stock_reserve` (ajouter `#include "lecture.h"`).
 - *Afficher la batterie en rouge sous 20 %* : dans `afficher_robots`, choisir la couleur selon `r->batterie < 200`.
 - *Changer le nombre de ticks du mode continu* : `TICKS_CONTINU`.
 

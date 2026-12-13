@@ -3,6 +3,22 @@
 #include "liste.h"
 
 /*
+ * malloc qui vérifie le résultat : si la mémoire manque, le programme
+ * s'arrête avec un message. Utilisée par tous les modules, ce qui évite
+ * de répéter le test "== NULL" après chaque malloc.
+ */
+void *allouer(size_t taille)
+{
+    void *p = malloc(taille);
+
+    if (p == NULL) {
+        fprintf(stderr, "Erreur : memoire insuffisante\n");
+        exit(EXIT_FAILURE);
+    }
+    return p;
+}
+
+/*
  * Met une liste dans l'état "vide". À appeler avant toute utilisation.
  * l : la liste à initialiser.
  */
@@ -19,11 +35,7 @@ void liste_initialiser(Liste *l)
  */
 static Noeud *liste_creer_noeud(void *donnee)
 {
-    Noeud *n = malloc(sizeof(Noeud));
-    if (n == NULL) {
-        fprintf(stderr, "Erreur : memoire insuffisante (liste)\n");
-        exit(EXIT_FAILURE);
-    }
+    Noeud *n = allouer(sizeof(Noeud));
     n->donnee = donnee;
     n->suivant = NULL;
     return n;

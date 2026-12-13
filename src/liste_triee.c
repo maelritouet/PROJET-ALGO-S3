@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "liste_triee.h"
+#include "liste.h"
 
 /*
  * Met une liste triée dans l'état "vide".
@@ -18,13 +19,9 @@ void liste_triee_initialiser(ListeTriee *l)
  */
 void liste_triee_inserer(ListeTriee *l, int cle, void *donnee)
 {
-    NoeudTrie *n = malloc(sizeof(NoeudTrie));
+    NoeudTrie *n = allouer(sizeof(NoeudTrie));
     NoeudTrie *courant;
 
-    if (n == NULL) {
-        fprintf(stderr, "Erreur : memoire insuffisante (liste triee)\n");
-        exit(EXIT_FAILURE);
-    }
     n->cle = cle;
     n->donnee = donnee;
 

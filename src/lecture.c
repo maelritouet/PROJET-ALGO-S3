@@ -4,6 +4,8 @@
 #include "lecture.h"
 #include "carte.h"
 #include "station.h"
+#include "simulation.h"
+#include "commandes.h"
 #include "config.h"
 
 #define TAILLE_LIGNE 1024
@@ -150,33 +152,8 @@ static FILE *ouvrir(const char *dossier, const char *nom, char *chemin)
  */
 void entrepot_initialiser(Entrepot *e)
 {
-    e->largeur = 0;
-    e->hauteur = 0;
-    e->carte = NULL;
-    liste_initialiser(&e->robots);
-    liste_initialiser(&e->produits);
-    liste_initialiser(&e->stations);
-    liste_initialiser(&e->commandes);
-    liste_triee_initialiser(&e->commandes_a_venir);
-    liste_triee_initialiser(&e->express_en_attente);
-    file_initialiser(&e->standard_en_attente);
-    liste_initialiser(&e->commandes_terminees);
-    liste_double_initialiser(&e->historique);
-    e->tick = 0;
-    e->stats.erreurs = 0;
-    e->stats.ticks_inactifs = 0;
-    e->stats.bloque = 0;
-    e->stats.quitte = 0;
-    e->nb_robots = 0;
-    e->positions_avant = NULL;
-    e->positions_apres = NULL;
-    e->distance_charge = NULL;
-    e->tour_de_refus = 0;
-    e->journal = NULL;
-    e->message[0] = '\0';
-    e->ticks_a_enchainer = 0;
+    memset(e, 0, sizeof(Entrepot));   /* toutes les listes vides, tous les pointeurs à NULL, tous les compteurs à 0 */
     e->delai_ms = VITESSE_MS;
-    e->curseur_historique = NULL;
 }
 
 /* ------------------------------------------------------------------ */
@@ -322,11 +299,7 @@ static int lire_categorie(const char *texte, CATEGORIE_PRODUIT *categorie)
  */
 static int lecture_un_produit(Entrepot *e, char *champs[], const char *chemin, int num)
 {
-    Produit *p = malloc(sizeof(Produit));
-    if (p == NULL) {
-        fprintf(stderr, "Erreur : memoire insuffisante (produit)\n");
-        exit(EXIT_FAILURE);
-    }
+    Produit *p = allouer(sizeof(Produit));
     copier_texte(p->reference, champs[0], TAILLE_ID);
     copier_texte(p->nom, champs[1], TAILLE_NOM);
     p->stock_reserve = 0;
@@ -360,38 +333,6 @@ static int lecture_un_produit(Entrepot *e, char *champs[], const char *chemin, i
 /* ------------------------------------------------------------------ */
 
 /*
- * Renvoie le robot d'identifiant "id", ou NULL.
- */
-static Robot *chercher_robot(const Entrepot *e, const char *id)
-{
-    Noeud *n;
-
-    for (n = e->robots.tete; n != NULL; n = n->suivant) {
-        Robot *r = n->donnee;
-        if (strcmp(r->id, id) == 0) {
-            return r;
-        }
-    }
-    return NULL;
-}
-
-/*
- * Renvoie 1 si un robot déjà lu se trouve en (x, y).
- */
-static int robot_deja_en(const Entrepot *e, int x, int y)
-{
-    Noeud *n;
-
-    for (n = e->robots.tete; n != NULL; n = n->suivant) {
-        Robot *r = n->donnee;
-        if (r->position.x == x && r->position.y == y) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-/*
  * Convertit un texte en type de robot. Renvoie 1 si valide.
  */
 static int lire_type_robot(const char *texte, TYPE_ROBOT *type)
@@ -414,25 +355,10 @@ static int lire_type_robot(const char *texte, TYPE_ROBOT *type)
  */
 static Robot *robot_creer(void)
 {
-    Robot *r = malloc(sizeof(Robot));
-    if (r == NULL) {
-        fprintf(stderr, "Erreur : memoire insuffisante (robot)\n");
-        exit(EXIT_FAILURE);
-    }
-    r->etat = LIBRE;
-    r->charge = 0.0;
-    pile_initialiser(&r->bac);
-    liste_triee_initialiser(&r->arrets);
-    liste_initialiser(&r->trajet);
-    r->distance_totale = 0;
-    r->commande = NULL;
-    r->objectif = OBJECTIF_CIRCULER;
-    r->station_visee = NULL;
-    r->dernier_tick_mouvement = -2;
-    r->doit_decider = 0;
-    r->veut_bouger = 0;
-    r->cible.x = 0;
-    r->cible.y = 0;
+    Robot *r = allouer(sizeof(Robot));
+
+    memset(r, 0, sizeof(Robot));   /* listes vides, aucune commande, état LIBRE, objectif CIRCULER */
+    r->dernier_tick_mouvement = -2;   /* un robot lourd peut avancer dès le premier tick */
     return r;
 }
 
@@ -446,7 +372,7 @@ static int lecture_un_robot(Entrepot *e, char *champs[], const char *chemin, int
     double batterie;
 
     copier_texte(r->id, champs[0], TAILLE_ID);
-    if (champs[0][0] == '\0' || chercher_robot(e, r->id) != NULL) {
+    if (champs[0][0] == '\0' || simulation_chercher_robot(e, r->id) != NULL) {
         fprintf(stderr, "%s:%d: identifiant vide ou en double '%s'\n", chemin, num, champs[0]);
     } else if (!lire_type_robot(champs[1], &r->type)) {
         fprintf(stderr, "%s:%d: type de robot inconnu '%s'\n", chemin, num, champs[1]);
@@ -457,7 +383,7 @@ static int lecture_un_robot(Entrepot *e, char *champs[], const char *chemin, int
     } else if (!carte_est_circulation(e, r->position.x, r->position.y)) {
         fprintf(stderr, "%s:%d: robot sur une case interdite ('%c') en (%d,%d)\n", chemin, num,
                 carte_caractere(e->carte[r->position.y][r->position.x]), r->position.x, r->position.y);
-    } else if (robot_deja_en(e, r->position.x, r->position.y)) {
+    } else if (simulation_robot_en(e, r->position) != NULL) {
         fprintf(stderr, "%s:%d: deux robots sur la case (%d,%d)\n", chemin, num, r->position.x, r->position.y);
     } else if (!lire_reel(champs[4], &batterie) || batterie < 0 || batterie > 100) {
         fprintf(stderr, "%s:%d: batterie invalide '%s' (0 a 100)\n", chemin, num, champs[4]);
@@ -482,22 +408,6 @@ static void commande_liberer(Commande *c)
 {
     liste_vider(&c->lignes, 1);
     free(c);
-}
-
-/*
- * Renvoie 1 si une commande d'identifiant "id" a déjà été lue.
- */
-static int commande_existe(const Entrepot *e, const char *id)
-{
-    Noeud *n;
-
-    for (n = e->commandes.tete; n != NULL; n = n->suivant) {
-        Commande *c = n->donnee;
-        if (strcmp(c->id, id) == 0) {
-            return 1;
-        }
-    }
-    return 0;
 }
 
 /*
@@ -533,11 +443,7 @@ static int lecture_lignes(Entrepot *e, Commande *c, char *texte, const char *che
             fprintf(stderr, "%s:%d: reference inconnue '%s'\n", chemin, num, morceau);
             return 0;
         }
-        l = malloc(sizeof(LigneCommande));
-        if (l == NULL) {
-            fprintf(stderr, "Erreur : memoire insuffisante (ligne)\n");
-            exit(EXIT_FAILURE);
-        }
+        l = allouer(sizeof(LigneCommande));
         l->produit = p;
         l->quantite = quantite;
         l->quantite_deposee = 0;
@@ -553,11 +459,7 @@ static int lecture_lignes(Entrepot *e, Commande *c, char *texte, const char *che
  */
 static Commande *commande_creer(void)
 {
-    Commande *c = malloc(sizeof(Commande));
-    if (c == NULL) {
-        fprintf(stderr, "Erreur : memoire insuffisante (commande)\n");
-        exit(EXIT_FAILURE);
-    }
+    Commande *c = allouer(sizeof(Commande));
     liste_initialiser(&c->lignes);
     c->station = NULL;
     c->etat = COMMANDE_A_VENIR;
@@ -576,7 +478,7 @@ static int lecture_une_commande(Entrepot *e, char *champs[], const char *chemin,
     Commande *c = commande_creer();
 
     copier_texte(c->id, champs[0], TAILLE_ID);
-    if (champs[0][0] == '\0' || commande_existe(e, c->id)) {
+    if (champs[0][0] == '\0' || commandes_chercher(e, c->id) != NULL) {
         fprintf(stderr, "%s:%d: identifiant vide ou en double '%s'\n", chemin, num, champs[0]);
     } else if (!lire_entier(champs[1], &c->tick_arrivee) || c->tick_arrivee < 0) {
         fprintf(stderr, "%s:%d: tick d'arrivee invalide '%s'\n", chemin, num, champs[1]);

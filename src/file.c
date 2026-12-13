@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "file.h"
+#include "liste.h"
 
 /*
  * Met une file dans l'état "vide".
@@ -17,11 +18,7 @@ void file_initialiser(File *f)
  */
 void file_enfiler(File *f, void *donnee)
 {
-    NoeudFile *n = malloc(sizeof(NoeudFile));
-    if (n == NULL) {
-        fprintf(stderr, "Erreur : memoire insuffisante (file)\n");
-        exit(EXIT_FAILURE);
-    }
+    NoeudFile *n = allouer(sizeof(NoeudFile));
     n->donnee = donnee;
     n->suivant = NULL;
     if (f->queue == NULL) {

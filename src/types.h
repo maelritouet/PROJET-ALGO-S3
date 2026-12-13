@@ -199,11 +199,13 @@ typedef struct {
     int tour_de_refus;            /* cases pour revenir devant une C après un refus */
     FILE *journal;
     char message[160];            /* dernier événement, affiché sous la carte */
+    int **attentes;               /* [y][x] : ticks où un robot a dû attendre sur cette case (niveau 3) */
 
     /* État de l'interaction (mode affichage) */
     int ticks_a_enchainer;
     int delai_ms;
     NoeudDouble *curseur_historique;
+    int afficher_bouchons;        /* 1 = la carte montre les bouchons (touche e) */
 } Entrepot;
 
 #endif

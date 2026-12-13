@@ -20,6 +20,7 @@ typedef struct {
 
 void stats_calculer(const Entrepot *e, Bilan *b);
 void stats_afficher_rapport(const Entrepot *e);
+int stats_case_plus_embouteillee(const Entrepot *e, Position *ou);
 void stats_evenement(Entrepot *e, const char *texte);
 const char *stats_nom_etat_robot(ETAT_ROBOT etat);
 const char *stats_nom_type_robot(TYPE_ROBOT type);

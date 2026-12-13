@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "carte.h"
 
 /*
@@ -24,19 +25,14 @@ void carte_allouer(Entrepot *e, int largeur, int hauteur)
 
     e->largeur = largeur;
     e->hauteur = hauteur;
-    e->carte = malloc(hauteur * sizeof(TYPE_CASE *));
-    if (e->carte == NULL) {
-        fprintf(stderr, "Erreur : memoire insuffisante (carte)\n");
-        exit(EXIT_FAILURE);
-    }
+    e->carte = allouer(hauteur * sizeof(TYPE_CASE *));
+    e->attentes = allouer(hauteur * sizeof(int *));
     for (y = 0; y < hauteur; y++) {
-        e->carte[y] = malloc(largeur * sizeof(TYPE_CASE));
-        if (e->carte[y] == NULL) {
-            fprintf(stderr, "Erreur : memoire insuffisante (carte)\n");
-            exit(EXIT_FAILURE);
-        }
+        e->carte[y] = allouer(largeur * sizeof(TYPE_CASE));
+        e->attentes[y] = allouer(largeur * sizeof(int));
         for (x = 0; x < largeur; x++) {
             e->carte[y][x] = MUR;
+            e->attentes[y][x] = 0;
         }
     }
 }
@@ -53,10 +49,19 @@ void carte_liberer(Entrepot *e)
     }
     for (y = 0; y < e->hauteur; y++) {
         free(e->carte[y]);
+        free(e->attentes[y]);
     }
     free(e->carte);
+    free(e->attentes);
     e->carte = NULL;
+    e->attentes = NULL;
 }
+
+/*
+ * Symbole de chaque TYPE_CASE dans carte.txt, dans l'ordre de l'énuméré :
+ * SYMBOLES[MUR] = '#', SYMBOLES[ETAGERE] = 'S', etc.
+ */
+static const char SYMBOLES[] = "#S^v<>PC";
 
 /*
  * Convertit un caractère du fichier carte.txt en TYPE_CASE.
@@ -64,36 +69,21 @@ void carte_liberer(Entrepot *e)
  */
 int carte_type_depuis_caractere(char c, TYPE_CASE *type)
 {
-    switch (c) {
-    case '#': *type = MUR; return 1;
-    case 'S': *type = ETAGERE; return 1;
-    case '^': *type = VERS_HAUT; return 1;
-    case 'v': *type = VERS_BAS; return 1;
-    case '<': *type = VERS_GAUCHE; return 1;
-    case '>': *type = VERS_DROITE; return 1;
-    case 'P': *type = STATION_PREPARATION; return 1;
-    case 'C': *type = STATION_CHARGE; return 1;
-    default: return 0;
+    const char *trouve = strchr(SYMBOLES, c);
+
+    if (c == '\0' || trouve == NULL) {
+        return 0;
     }
+    *type = (TYPE_CASE)(trouve - SYMBOLES);   /* position du caractère dans SYMBOLES */
+    return 1;
 }
 
 /*
- * Renvoie le caractère qui représente un type de case (inverse de la
- * fonction précédente).
+ * Renvoie le caractère qui représente un type de case.
  */
 char carte_caractere(TYPE_CASE type)
 {
-    switch (type) {
-    case MUR: return '#';
-    case ETAGERE: return 'S';
-    case VERS_HAUT: return '^';
-    case VERS_BAS: return 'v';
-    case VERS_GAUCHE: return '<';
-    case VERS_DROITE: return '>';
-    case STATION_PREPARATION: return 'P';
-    case STATION_CHARGE: return 'C';
-    }
-    return '?';
+    return SYMBOLES[type];
 }
 
 /*

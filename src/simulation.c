@@ -482,6 +482,16 @@ static int passe_avant(const Entrepot *e, const Robot *a, const Robot *b)
 }
 
 /*
+ * Le robot voulait avancer mais doit attendre : on compte cette attente
+ * sur sa case, pour la carte des bouchons (niveau 3).
+ */
+static void robot_attendre(Entrepot *e, Robot *r)
+{
+    r->veut_bouger = 0;
+    e->attentes[r->position.y][r->position.x]++;
+}
+
+/*
  * Résout les conflits entre intentions :
  *   1. un robot n'entre que dans une case libre AU DÉBUT du tick
  *      (positions pas encore modifiées) ;
@@ -497,7 +507,7 @@ static void resoudre_conflits(Entrepot *e)
     for (n = e->robots.tete; n != NULL; n = n->suivant) {
         Robot *r = n->donnee;
         if (r->veut_bouger && simulation_robot_en(e, r->cible) != NULL) {
-            r->veut_bouger = 0;
+            robot_attendre(e, r);
         }
     }
     for (n = e->robots.tete; n != NULL; n = n->suivant) {
@@ -506,7 +516,7 @@ static void resoudre_conflits(Entrepot *e)
             Robot *b = m->donnee;
             if (b != a && b->veut_bouger && carte_meme_position(a->cible, b->cible)
                 && passe_avant(e, b, a)) {
-                a->veut_bouger = 0;
+                robot_attendre(e, a);
             }
         }
     }
@@ -659,12 +669,8 @@ void simulation_initialiser(Entrepot *e)
 {
     Noeud *n;
 
-    e->positions_avant = malloc(e->nb_robots * sizeof(Position));
-    e->positions_apres = malloc(e->nb_robots * sizeof(Position));
-    if (e->positions_avant == NULL || e->positions_apres == NULL) {
-        fprintf(stderr, "Erreur : memoire insuffisante (positions)\n");
-        exit(EXIT_FAILURE);
-    }
+    e->positions_avant = allouer(e->nb_robots * sizeof(Position));
+    e->positions_apres = allouer(e->nb_robots * sizeof(Position));
     batterie_preparer(e);
     e->journal = fopen(FICHIER_JOURNAL, "w");
     for (n = e->robots.tete; n != NULL; n = n->suivant) {

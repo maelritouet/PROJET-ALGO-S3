@@ -4,39 +4,63 @@
 #include "stats.h"
 #include "commandes.h"
 
-/* Séquences ANSI utilisées. */
-#define ANSI_EFFACER "\033[H\033[2J"   /* curseur en haut à gauche + effacer */
-#define ANSI_RESET "\033[0m"
-#define ANSI_GRAS "\033[1m"
-#define ANSI_GRIS "\033[90m"
-#define ANSI_JAUNE "\033[33m"
-#define ANSI_FOND_STATION_P "\033[45;97m"
-#define ANSI_FOND_STATION_C "\033[44;97m"
+/*
+ * AFFICHAGE
+ *
+ * On dessine l'entrepôt dans le terminal avec des "séquences ANSI" :
+ * ce sont des textes spéciaux qui commencent par \033[ (le caractère Échap).
+ * Le terminal ne les affiche pas, il les comprend comme des ordres :
+ *   \033[H\033[2J : remettre le curseur en haut et effacer l'écran
+ *   \033[0m       : revenir à la couleur normale
+ *   \033[1;30;42m : gras (1), texte noir (30), fond vert (42)
+ */
+
+#define EFFACER_ECRAN "\033[H\033[2J"
+#define NORMAL        "\033[0m"
+#define GRAS          "\033[1m"
+#define GRIS          "\033[90m"
+#define JAUNE         "\033[33m"
+#define FOND_VIOLET   "\033[45;97m"     /* stations de préparation P */
+#define FOND_BLEU     "\033[44;97m"     /* stations de charge C */
+#define BRIQUE        "\033[37;100m"    /* murs : texte gris clair sur fond gris */
+
+/* Carte des bouchons (niveau 3) : du moins au plus embouteillé. */
+#define BOUCHON_FAIBLE "\033[30;103m"    /* jaune clair */
+#define BOUCHON_MOYEN  "\033[30;43m"     /* jaune foncé */
+#define BOUCHON_FORT   "\033[97;41m"     /* rouge */
+
+/* Une couleur de fond par état de robot. */
+#define COULEUR_LIBRE      "\033[1;30;47m"    /* blanc */
+#define COULEUR_MISSION    "\033[1;30;42m"    /* vert */
+#define COULEUR_ATTENTE    "\033[1;30;43m"    /* jaune */
+#define COULEUR_CHARGE     "\033[1;30;46m"    /* cyan */
+#define COULEUR_PANNE      "\033[1;97;41m"    /* rouge */
 
 /*
- * Renvoie la couleur (fond) d'un robot selon son état.
+ * Renvoie la couleur à utiliser pour un robot dans cet état.
  */
 static const char *couleur_robot(ETAT_ROBOT etat)
 {
     switch (etat) {
-    case LIBRE: return "\033[1;30;47m";        /* blanc */
-    case EN_MISSION: return "\033[1;30;42m";   /* vert */
-    case EN_ATTENTE: return "\033[1;30;43m";   /* jaune */
-    case EN_CHARGE: return "\033[1;30;46m";    /* cyan */
-    case EN_PANNE: return "\033[1;97;41m";     /* rouge */
+    case LIBRE:      return COULEUR_LIBRE;
+    case EN_MISSION: return COULEUR_MISSION;
+    case EN_ATTENTE: return COULEUR_ATTENTE;
+    case EN_CHARGE:  return COULEUR_CHARGE;
+    case EN_PANNE:   return COULEUR_PANNE;
     }
-    return ANSI_RESET;
+    return NORMAL;
 }
 
 /*
- * Renvoie l'indice (dans la photo) du robot situé en (x, y), ou -1.
+ * Cherche s'il y a un robot sur la case (x, y) dans la photo.
+ * Renvoie son indice dans la photo (0, 1, 2...) ou -1 s'il n'y en a pas.
  */
-static int robot_sur_case(const InstantHistorique *instant, int x, int y)
+static int robot_sur_case(const InstantHistorique *photo, int x, int y)
 {
     int i;
 
-    for (i = 0; i < instant->nb_robots; i++) {
-        if (instant->positions[i].x == x && instant->positions[i].y == y) {
+    for (i = 0; i < photo->nb_robots; i++) {
+        if (photo->positions[i].x == x && photo->positions[i].y == y) {
             return i;
         }
     }
@@ -44,69 +68,151 @@ static int robot_sur_case(const InstantHistorique *instant, int x, int y)
 }
 
 /*
- * Affiche une case de la carte sur 2 caractères : un robot (son numéro),
- * une station (son nom), un mur, une étagère ou une flèche.
+ * Affiche une case de mur sous forme de brique (2 caractères).
+ * Une brique fait 4 caractères de large, donc 2 cases.
+ * Le "|" est le joint vertical entre deux briques, le "_" le joint horizontal.
+ * D'une ligne à l'autre, on décale les joints (comme un vrai mur) :
+ *   ligne paire   : ___|___|___|
+ *   ligne impaire : _|___|___|__
  */
-static void afficher_case(const Entrepot *e, const InstantHistorique *instant, int x, int y)
+static void afficher_brique(int x, int y)
 {
-    int i = robot_sur_case(instant, x, y);
-    TYPE_CASE t = e->carte[y][x];
+    printf("%s", BRIQUE);
+    if ((x + y) % 2 == 0) {
+        printf("__");
+    } else {
+        printf("_|");
+    }
+    printf("%s", NORMAL);
+}
+
+/*
+ * Couleur d'une flèche. Normalement grise. Avec la carte des bouchons
+ * (touche e), elle dépend du nombre d'attentes sur la case, comparé à la
+ * case la plus embouteillée (max_attentes) : on découpe en 3 niveaux.
+ */
+static const char *couleur_fleche(const Entrepot *e, int x, int y, int max_attentes)
+{
+    int attentes = e->attentes[y][x];
+
+    if (!e->afficher_bouchons || attentes == 0) {
+        return GRIS;
+    }
+    if (attentes * 3 <= max_attentes) {
+        return BOUCHON_FAIBLE;
+    }
+    if (attentes * 3 <= 2 * max_attentes) {
+        return BOUCHON_MOYEN;
+    }
+    return BOUCHON_FORT;
+}
+
+/*
+ * Affiche UNE case de la carte. Chaque case prend 2 caractères.
+ *   - s'il y a un robot : son numéro (01, 02...) sur sa couleur d'état ;
+ *   - sinon ce qu'il y a sur la carte : mur, étagère, flèche ou station.
+ */
+static void afficher_case(const Entrepot *e, const InstantHistorique *photo, int x, int y, int max_attentes)
+{
+    int i;
     Position p;
     Station *s;
 
-    if (i >= 0) {
-        printf("%s%02d%s", couleur_robot(instant->etats[i]), (i + 1) % 100, ANSI_RESET);
+    /* 1. Un robot est-il sur cette case ? */
+    i = robot_sur_case(photo, x, y);
+    if (i != -1) {
+        /* Les robots sont numérotés à partir de 1 (indice 0 -> "01"). */
+        printf("%s%02d%s", couleur_robot(photo->etats[i]), i + 1, NORMAL);
         return;
     }
-    p.x = x;
-    p.y = y;
-    switch (t) {
-    case MUR: printf(ANSI_GRIS "##" ANSI_RESET); break;
-    case ETAGERE: printf(ANSI_JAUNE "[]" ANSI_RESET); break;
-    case VERS_HAUT: printf(ANSI_GRIS "^ " ANSI_RESET); break;
-    case VERS_BAS: printf(ANSI_GRIS "v " ANSI_RESET); break;
-    case VERS_GAUCHE: printf(ANSI_GRIS "< " ANSI_RESET); break;
-    case VERS_DROITE: printf(ANSI_GRIS "> " ANSI_RESET); break;
+
+    /* 2. Sinon, on regarde le type de la case. */
+    switch (e->carte[y][x]) {
+    case MUR:         afficher_brique(x, y);           break;
+    case ETAGERE:     printf("%s[]%s", JAUNE, NORMAL); break;
+    case VERS_HAUT:   printf("%s^ %s", couleur_fleche(e, x, y, max_attentes), NORMAL); break;
+    case VERS_BAS:    printf("%sv %s", couleur_fleche(e, x, y, max_attentes), NORMAL); break;
+    case VERS_GAUCHE: printf("%s< %s", couleur_fleche(e, x, y, max_attentes), NORMAL); break;
+    case VERS_DROITE: printf("%s> %s", couleur_fleche(e, x, y, max_attentes), NORMAL); break;
     case STATION_PREPARATION:
     case STATION_CHARGE:
+        /* On demande au module station quelle station est ici
+           pour afficher son nom (P1, C2...). */
+        p.x = x;
+        p.y = y;
         s = station_trouver(e, p);
-        printf("%s%-2.2s" ANSI_RESET, t == STATION_PREPARATION ? ANSI_FOND_STATION_P : ANSI_FOND_STATION_C,
-               s != NULL ? s->id : "??");
+        if (e->carte[y][x] == STATION_PREPARATION) {
+            printf("%s", FOND_VIOLET);
+        } else {
+            printf("%s", FOND_BLEU);
+        }
+        if (s != NULL) {
+            printf("%-2.2s", s->id);   /* exactement 2 caractères */
+        } else {
+            printf("??");
+        }
+        printf("%s", NORMAL);
         break;
     }
 }
 
 /*
- * Affiche toute la grille.
+ * Affiche toute la carte : ligne par ligne (y), case par case (x).
  */
-static void afficher_grille(const Entrepot *e, const InstantHistorique *instant)
+static void afficher_grille(const Entrepot *e, const InstantHistorique *photo)
 {
     int x, y;
+    int max_attentes = stats_case_plus_embouteillee(e, NULL);
 
     for (y = 0; y < e->hauteur; y++) {
         for (x = 0; x < e->largeur; x++) {
-            afficher_case(e, instant, x, y);
+            afficher_case(e, photo, x, y, max_attentes);
         }
         printf("\n");
     }
 }
 
 /*
- * Affiche chaque station avec le robot présent et sa file d'attente.
+ * Affiche la légende des couleurs des robots.
+ */
+static void afficher_legende(void)
+{
+    printf("Legende robots : ");
+    printf("%slibre%s ", COULEUR_LIBRE, NORMAL);
+    printf("%smission%s ", COULEUR_MISSION, NORMAL);
+    printf("%sfile d'attente%s ", COULEUR_ATTENTE, NORMAL);
+    printf("%scharge%s ", COULEUR_CHARGE, NORMAL);
+    printf("%spanne%s\n", COULEUR_PANNE, NORMAL);
+}
+
+/*
+ * Affiche chaque station : le robot qui est dedans et sa file d'attente.
  */
 static void afficher_stations(const Entrepot *e)
 {
     Noeud *n;
     NoeudFile *f;
+    Station *s;
+    Robot *r;
 
-    printf(ANSI_GRAS "Stations" ANSI_RESET "\n");
+    printf("%sStations%s\n", GRAS, NORMAL);
     for (n = e->stations.tete; n != NULL; n = n->suivant) {
-        Station *s = n->donnee;
-        printf("  %-3s dedans: %-4s file:", s->id, s->present != NULL ? s->present->id : "-");
+        s = n->donnee;
+
+        printf("  %-3s dedans: ", s->id);
+        if (s->present != NULL) {
+            printf("%-4s", s->present->id);
+        } else {
+            printf("-   ");
+        }
+
+        /* On parcourt la file d'attente de la station. */
+        printf(" file:");
         for (f = s->file.tete; f != NULL; f = f->suivant) {
-            Robot *r = f->donnee;
+            r = f->donnee;
             printf(" %s", r->id);
         }
+
         if (s->type == STATION_PREPARATION) {
             printf("   (%d commande(s) affectee(s))", s->nb_commandes);
         }
@@ -115,47 +221,66 @@ static void afficher_stations(const Entrepot *e)
 }
 
 /*
- * Affiche une ligne de résumé par robot.
+ * Affiche une ligne par robot (état, position, batterie, charge, commande).
  */
 static void afficher_robots(const Entrepot *e)
 {
-    int i = 1;
     Noeud *n;
+    Robot *r;
+    int numero = 1;
 
-    printf(ANSI_GRAS "Robots" ANSI_RESET "\n");
+    printf("%sRobots%s\n", GRAS, NORMAL);
     for (n = e->robots.tete; n != NULL; n = n->suivant) {
-        Robot *r = n->donnee;
-        printf("  %s%02d%s %-4s %-8s %-10s (%2d,%2d) bat %5.1f%% charge %5.1f kg  commande %s\n",
-               couleur_robot(r->etat), i % 100, ANSI_RESET, r->id, stats_nom_type_robot(r->type),
-               stats_nom_etat_robot(r->etat), r->position.x, r->position.y, r->batterie / 10.0,
-               r->charge, r->commande != NULL ? r->commande->id : "-");
-        i++;
+        r = n->donnee;
+
+        /* Même numéro et même couleur que sur la carte. */
+        printf("  %s%02d%s ", couleur_robot(r->etat), numero, NORMAL);
+        printf("%-4s %-8s %-10s ", r->id, stats_nom_type_robot(r->type), stats_nom_etat_robot(r->etat));
+        printf("(%2d,%2d) ", r->position.x, r->position.y);
+        /* La batterie est stockée en dixièmes de % : 1000 = 100 %. */
+        printf("bat %5.1f%% charge %5.1f kg  ", r->batterie / 10.0, r->charge);
+        if (r->commande != NULL) {
+            printf("commande %s\n", r->commande->id);
+        } else {
+            printf("commande -\n");
+        }
+        numero++;
     }
 }
 
 /*
  * Affiche l'écran complet.
- * instant : photo des robots à dessiner (la plus récente en temps normal) ;
- * en_historique : 1 si l'on revoit un tick passé (pas de détails en direct).
+ *   photo         : la photo des robots à dessiner ;
+ *   en_historique : 0 = on affiche le présent,
+ *                   1 = on revoit un tick passé (on n'affiche que la carte).
  */
-void affichage_ecran(const Entrepot *e, const InstantHistorique *instant, int en_historique)
+void affichage_ecran(const Entrepot *e, const InstantHistorique *photo, int en_historique)
 {
     Bilan b;
+    int en_attente;
 
-    stats_calculer(e, &b);
-    printf(ANSI_EFFACER);
+    printf(EFFACER_ECRAN);
+
+    /* 1. Ligne du haut */
     if (en_historique) {
-        printf(ANSI_GRAS "*** HISTORIQUE : tick %d (actuel : %d) ***" ANSI_RESET "\n", instant->tick, e->tick);
+        printf("%s*** HISTORIQUE : tick %d (actuel : %d) ***%s\n", GRAS, photo->tick, e->tick, NORMAL);
     } else {
-        printf(ANSI_GRAS "Tick %d" ANSI_RESET "   terminees %d (retard %d)   refusees %d   "
-               "en attente %d   erreurs %d   score %d\n", e->tick, b.terminees, b.en_retard, b.refusees,
-               liste_triee_taille(&e->express_en_attente) + file_taille(&e->standard_en_attente),
-               e->stats.erreurs, b.score);
+        stats_calculer(e, &b);       /* calculé par le module stats */
+        en_attente = liste_triee_taille(&e->express_en_attente) + file_taille(&e->standard_en_attente);
+        printf("%sTick %d%s", GRAS, e->tick, NORMAL);
+        printf("   terminees %d (retard %d)   refusees %d", b.terminees, b.en_retard, b.refusees);
+        printf("   en attente %d   erreurs %d   score %d\n", en_attente, e->stats.erreurs, b.score);
     }
-    afficher_grille(e, instant);
-    printf("Legende robots : " "\033[1;30;47m" "libre" ANSI_RESET " " "\033[1;30;42m" "mission" ANSI_RESET
-           " " "\033[1;30;43m" "file d'attente" ANSI_RESET " " "\033[1;30;46m" "charge" ANSI_RESET
-           " " "\033[1;97;41m" "panne" ANSI_RESET "\n");
+
+    /* 2. La carte et la légende */
+    afficher_grille(e, photo);
+    afficher_legende();
+    if (e->afficher_bouchons) {
+        printf("Bouchons (attentes cumulees par case) : %sfaible%s %smoyen%s %sfort%s\n",
+               BOUCHON_FAIBLE, NORMAL, BOUCHON_MOYEN, NORMAL, BOUCHON_FORT, NORMAL);
+    }
+
+    /* 3. Les détails (seulement pour le présent) */
     if (!en_historique) {
         afficher_stations(e);
         afficher_robots(e);
@@ -164,48 +289,81 @@ void affichage_ecran(const Entrepot *e, const InstantHistorique *instant, int en
 }
 
 /*
- * Affiche le détail d'un robot (commande interactive "r").
+ * Détail d'un robot (commande interactive "r <id>").
  */
 void affichage_robot(const Robot *r)
 {
     NoeudPile *p;
     NoeudTrie *a;
+    Produit *produit;
+    Arret *arret;
 
     printf("Robot %s : type %s, etat %s, position (%d,%d)\n", r->id, stats_nom_type_robot(r->type),
            stats_nom_etat_robot(r->etat), r->position.x, r->position.y);
     printf("  batterie %.1f %%, charge %.1f kg, distance parcourue %d cases\n",
            r->batterie / 10.0, r->charge, r->distance_totale);
-    printf("  commande %s, station visee %s, cases restantes du trajet : %d\n",
-           r->commande != NULL ? r->commande->id : "-",
-           r->station_visee != NULL ? r->station_visee->id : "-", liste_taille(&r->trajet));
+
+    if (r->commande != NULL) {
+        printf("  commande %s", r->commande->id);
+    } else {
+        printf("  commande -");
+    }
+    if (r->station_visee != NULL) {
+        printf(", station visee %s", r->station_visee->id);
+    } else {
+        printf(", station visee -");
+    }
+    printf(", cases restantes du trajet : %d\n", liste_taille(&r->trajet));
+
+    /* Le bac est une PILE : on part du sommet et on descend. */
     printf("  bac (du dessus vers le dessous) :");
     for (p = r->bac.sommet; p != NULL; p = p->dessous) {
-        Produit *pr = p->donnee;
-        printf(" %s", pr->reference);
+        produit = p->donnee;
+        printf(" %s", produit->reference);
     }
+
+    /* Les arrêts sont dans une LISTE TRIÉE (ordre de passage). */
     printf("\n  arrets restants :");
     for (a = r->arrets.tete; a != NULL; a = a->suivant) {
-        Arret *ar = a->donnee;
-        printf(" %s x%d en (%d,%d)", ar->produit->reference, ar->quantite,
-               ar->produit->prelevement.x, ar->produit->prelevement.y);
+        arret = a->donnee;
+        printf(" %s x%d en (%d,%d)", arret->produit->reference, arret->quantite,
+               arret->produit->prelevement.x, arret->produit->prelevement.y);
     }
     printf("\n");
 }
 
 /*
- * Affiche le détail d'une commande (commande interactive "o").
+ * Détail d'une commande (commande interactive "o <id>").
  */
 void affichage_commande(const Commande *c)
 {
     Noeud *n;
+    LigneCommande *l;
 
-    printf("Commande %s : %s, arrivee tick %d, echeance %d, etat %s\n", c->id,
-           c->priorite == PRIORITE_EXPRESS ? "EXPRESS" : "STANDARD", c->tick_arrivee, c->echeance,
+    printf("Commande %s : ", c->id);
+    if (c->priorite == PRIORITE_EXPRESS) {
+        printf("EXPRESS");
+    } else {
+        printf("STANDARD");
+    }
+    printf(", arrivee tick %d, echeance %d, etat %s\n", c->tick_arrivee, c->echeance,
            commandes_nom_etat(c->etat));
-    printf("  station %s, robot %s, tick de fin %d\n", c->station != NULL ? c->station->id : "-",
-           c->robot != NULL ? c->robot->id : "-", c->tick_fin);
+
+    if (c->station != NULL) {
+        printf("  station %s", c->station->id);
+    } else {
+        printf("  station -");
+    }
+    if (c->robot != NULL) {
+        printf(", robot %s", c->robot->id);
+    } else {
+        printf(", robot -");
+    }
+    printf(", tick de fin %d\n", c->tick_fin);
+
+    /* Une ligne par produit commandé. */
     for (n = c->lignes.tete; n != NULL; n = n->suivant) {
-        LigneCommande *l = n->donnee;
+        l = n->donnee;
         printf("  %s (%s) : demande %d, deposee %d\n", l->produit->reference, l->produit->nom,
                l->quantite, l->quantite_deposee);
     }
