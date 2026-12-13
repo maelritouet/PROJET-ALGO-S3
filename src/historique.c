@@ -42,7 +42,7 @@ static InstantHistorique *prendre_photo(const Entrepot *e)
     /* 1. On alloue la photo et ses deux tableaux (une case par robot). */
     photo = malloc(sizeof(InstantHistorique));
     if (photo == NULL) {
-        printf("Erreur : plus de memoire pour l'historique\n");
+        fprintf(stderr, "Erreur : plus de memoire pour l'historique\n");
         exit(EXIT_FAILURE);
     }
     photo->tick = e->tick;
@@ -50,7 +50,7 @@ static InstantHistorique *prendre_photo(const Entrepot *e)
     photo->positions = malloc(e->nb_robots * sizeof(Position));
     photo->etats = malloc(e->nb_robots * sizeof(ETAT_ROBOT));
     if (photo->positions == NULL || photo->etats == NULL) {
-        printf("Erreur : plus de memoire pour l'historique\n");
+        fprintf(stderr, "Erreur : plus de memoire pour l'historique\n");
         exit(EXIT_FAILURE);
     }
 

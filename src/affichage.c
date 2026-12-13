@@ -22,7 +22,7 @@
 #define JAUNE         "\033[33m"
 #define FOND_VIOLET   "\033[45;97m"     /* stations de préparation P */
 #define FOND_BLEU     "\033[44;97m"     /* stations de charge C */
-#define BRIQUE        "\033[97;41m"     /* murs : texte blanc sur fond rouge */
+#define BRIQUE        "\033[37;100m"    /* murs : texte gris clair sur fond gris */
 
 /* Une couleur de fond par état de robot. */
 #define COULEUR_LIBRE      "\033[1;30;47m"    /* blanc */

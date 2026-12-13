@@ -91,8 +91,8 @@ static void avancer(Entrepot *e)
 
     e->curseur_historique = e->curseur_historique->suivant;
 
-    if (e->curseur_historique == e->historique.queue) {
-        /* On est revenu au présent. */
+    if (e->curseur_historique == NULL || e->curseur_historique == e->historique.queue) {
+        /* On est revenu au présent (ou il n'y a qu'une seule photo). */
         e->curseur_historique = NULL;
         interaction_afficher_direct(e);
     } else {
@@ -135,11 +135,12 @@ int interaction_avant_tick(Entrepot *e)
         }
 
         /* On découpe la ligne : une lettre, puis éventuellement un mot.
+           L'espace devant %c saute les espaces du début.
            Ex : "r R1\n" -> lettre = 'r', argument = "R1"
-                "\n"     -> lettre = '\n' (Entrée seule)            */
+                "\n"     -> rien de lu, lettre reste '\n' (Entrée seule) */
         lettre = '\n';
         argument[0] = '\0';
-        sscanf(ligne, "%c %31s", &lettre, argument);
+        sscanf(ligne, " %c %31s", &lettre, argument);
 
         switch (lettre) {
         case '\n':                       /* Entrée seule : un tick */
